@@ -1,5 +1,5 @@
 import SeoHead from '../components/SeoHead'
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { useLanguage } from '../context/LanguageContext'
 import { trackCalendarNav, trackCalendarToggle } from '../utils/analytics'
 import { loadStrings } from '../config/strings'
@@ -136,6 +136,11 @@ export default function Calendar() {
   const [view, setView] = useState(null)
   // ISO date of the grid day whose events are expanded below the grid
   const [selectedDay, setSelectedDay] = useState(null)
+  // month/year picker panel under the grid header (open state + browsed year)
+  const [pickerOpen, setPickerOpen] = useState(false)
+  const [pickerYear, setPickerYear] = useState(null)
+  // touch origin for horizontal swipe navigation on the day grid
+  const touchStart = useRef(null)
 
   useEffect(() => {
     let active = true
@@ -176,6 +181,7 @@ export default function Calendar() {
     if (!data) return
     if (mode === viewMode) return
     setViewMode(mode)
+    setPickerOpen(false)
     try { localStorage.setItem('kqcmm_calendar_view', mode) } catch { /* storage blocked — keep in-memory */ }
     trackCalendarToggle(mode)
     if (mode === 'gregorian') setView(gregorianMonthOf(today))
@@ -347,6 +353,49 @@ export default function Calendar() {
   }
   const goToday = () => { if (currentMonth) { trackCalendarNav('today', currentMonth.year, currentMonth.month); setView(currentMonth) } }
 
+  // Month picker: the header opens a 12-month panel with its own year stepper.
+  // Hijri mode is bounded to the configured month starts; Gregorian is free.
+  const togglePicker = () => {
+    if (!view) return
+    if (!pickerOpen) setPickerYear(view.year)
+    setPickerOpen(!pickerOpen)
+  }
+  const canPickPrevYear = viewMode === 'gregorian' || !minMonth || !pickerYear || pickerYear > minMonth.year
+  const canPickNextYear = viewMode === 'gregorian' || !maxMonth || !pickerYear || pickerYear < maxMonth.year
+  const canPickMonth = (year, month) => {
+    if (viewMode === 'gregorian' || !minMonth || !maxMonth) return true
+    const key = year * 100 + month
+    return key >= keyOf(minMonth) && key <= keyOf(maxMonth)
+  }
+  const selectMonth = (month) => {
+    const target = { year: pickerYear, month }
+    trackCalendarNav('pick', target.year, target.month)
+    setView(target)
+    setPickerOpen(false)
+  }
+  const pickerMonthNames = viewMode === 'gregorian' && pickerYear
+    ? Array.from({ length: 12 }, (_, i) => gregorianMonthName(pickerYear, i + 1, lang))
+    : monthNames
+
+  // Horizontal swipe on the day grid moves between months (touch devices).
+  // Only a mostly-horizontal drag past the threshold counts, so tapping a day
+  // and vertical page scrolling are unaffected.
+  const onGridTouchStart = (e) => {
+    const t = e.touches[0]
+    touchStart.current = t ? { x: t.clientX, y: t.clientY } : null
+  }
+  const onGridTouchEnd = (e) => {
+    const start = touchStart.current
+    touchStart.current = null
+    const t = e.changedTouches[0]
+    if (!start || !t) return
+    const dx = t.clientX - start.x
+    const dy = t.clientY - start.y
+    if (Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(dy)) return
+    if (dx < 0) goNext()
+    else goPrev()
+  }
+
   const renderEventCard = (occ, past) => {
     const e = eventById(occ.id)
     const loc = localizedEvent(e, lang, monthNames)
@@ -376,22 +425,59 @@ export default function Calendar() {
       <div className="cal-grid-card">
         <div className="cal-grid-nav">
           <button className="cal-nav-btn" onClick={goPrev} disabled={!canPrev} aria-label={cal.prevMonth || 'Previous month'}>‹</button>
-          <div className="cal-grid-title">
-            <div className="cal-grid-month">
+          <button
+            type="button"
+            className="cal-grid-title"
+            onClick={togglePicker}
+            disabled={!view}
+            aria-haspopup="dialog"
+            aria-expanded={pickerOpen}
+          >
+            <span className="cal-grid-month">
               {grid.hasData
                 ? (viewMode === 'gregorian'
                     ? `${gregorianMonthName(grid.year, grid.month, lang)} ${grid.year}`
                     : `${monthNames[grid.month - 1] || grid.month} ${grid.year}`)
                 : ''}
-            </div>
-            <div className="cal-grid-sub">
+              <span className={'cal-grid-title-caret' + (pickerOpen ? ' is-open' : '')} aria-hidden="true">▾</span>
+            </span>
+            <span className="cal-grid-sub">
               {grid.hasData && isCurrentView && todayH.ok
                 ? hijriLabel(todayH.hijriYear, todayH.hijriMonth, todayH.hijriDay, monthNames, lang)
                 : ''}
-            </div>
-          </div>
+            </span>
+          </button>
           <button className="cal-nav-btn" onClick={goNext} disabled={!canNext} aria-label={cal.nextMonth || 'Next month'}>›</button>
         </div>
+
+        {/* Month/year picker */}
+        {pickerOpen && view && (
+          <div className="cal-picker" role="dialog" aria-label={cal.pickMonth || 'Choose month'}>
+            <div className="cal-picker-head">
+              <button type="button" className="cal-nav-btn" onClick={() => setPickerYear(y => y - 1)} disabled={!canPickPrevYear} aria-label={cal.prevYear || 'Previous year'}>‹</button>
+              <span className="cal-picker-year">{pickerYear}</span>
+              <button type="button" className="cal-nav-btn" onClick={() => setPickerYear(y => y + 1)} disabled={!canPickNextYear} aria-label={cal.nextYear || 'Next year'}>›</button>
+            </div>
+            <div className="cal-picker-months">
+              {pickerMonthNames.map((name, i) => {
+                const month = i + 1
+                const isActive = view.year === pickerYear && view.month === month
+                return (
+                  <button
+                    key={month}
+                    type="button"
+                    className={'cal-picker-month' + (isActive ? ' is-active' : '')}
+                    onClick={() => selectMonth(month)}
+                    disabled={!canPickMonth(pickerYear, month)}
+                    title={name}
+                  >
+                    {name}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        )}
 
         {/* View mode toggle */}
         <div className="cal-grid-toggle">
@@ -412,7 +498,7 @@ export default function Calendar() {
             <div className="cal-grid-weekdays">
               {weekdayLabels(lang).map((w, i) => <div key={i} className="cal-grid-wd">{w}</div>)}
             </div>
-            <div className="cal-grid-days">
+            <div className="cal-grid-days" onTouchStart={onGridTouchStart} onTouchEnd={onGridTouchEnd}>
               {Array.from({ length: grid.firstWeekday }).map((_, i) => <div key={'b' + i} className="cal-grid-day cal-grid-blank" />)}
               {grid.cells.map(cell => {
                 const iso = dayOrdKey(cell.gregorian)
