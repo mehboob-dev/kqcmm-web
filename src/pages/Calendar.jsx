@@ -46,6 +46,9 @@ function gregorianMonthName(year, month, lang) {
 // "+N" marker instead of flooding the cell.
 const GRID_MAX_DOTS = 3
 
+// Search results are capped so a broad query never mounts thousands of rows.
+const SEARCH_LIMIT = 40
+
 function formatDisplayDate({ y, m, d }, lang) {
   const date = new Date(y, m - 1, d)
   return date.toLocaleDateString(localeFor(lang), { weekday: 'short', year: 'numeric', month: 'long', day: 'numeric' })
@@ -139,6 +142,8 @@ export default function Calendar() {
   // month/year picker panel under the grid header (open state + browsed year)
   const [pickerOpen, setPickerOpen] = useState(false)
   const [pickerYear, setPickerYear] = useState(null)
+  // free-text filter over every mapped occurrence
+  const [search, setSearch] = useState('')
   // touch origin for horizontal swipe navigation on the day grid
   const touchStart = useRef(null)
 
@@ -161,9 +166,6 @@ export default function Calendar() {
     }, 60000)
     return () => clearInterval(id)
   }, [])
-
-  // A selected day only makes sense in the month it was picked from.
-  useEffect(() => { setSelectedDay(null) }, [view, viewMode])
 
   // Initialize view to the current month (Hijri or Gregorian) based on viewMode
   useEffect(() => {
@@ -261,6 +263,53 @@ export default function Calendar() {
     return map
   }, [data])
   const eventById = (id) => eventMap.get(id)
+
+  // Flat, lowercase search text per mapped occurrence: localized label +
+  // description + Hijri month name + Hijri year + ISO Gregorian date, so a
+  // query can match "Eid", "Shaban", "1448" or "2026-09".
+  const searchIndex = useMemo(() => {
+    if (!data) return []
+    const names = data.monthNames || []
+    return available.map(occ => {
+      const loc = localizedEvent(eventMap.get(occ.id), lang, names)
+      const monthName = names[occ.hijriMonth - 1] || ''
+      const iso = occ.gregorianStart ? formatISODate(occ.gregorianStart) : ''
+      return {
+        occ,
+        iso,
+        haystack: `${loc.label} ${loc.description} ${monthName} ${occ.hijriYear} ${iso}`.toLowerCase(),
+      }
+    })
+  }, [available, eventMap, data, lang])
+
+  const searchQuery = search.trim().toLowerCase()
+  // Upcoming matches first (soonest first), then past ones (newest first), so
+  // a monthly event's next occurrence leads instead of its oldest one.
+  const searchMatches = useMemo(() => {
+    if (!searchQuery) return []
+    const todayIso = formatISODate(today)
+    const upcoming = []
+    const past = []
+    for (const entry of searchIndex) {
+      if (!entry.haystack.includes(searchQuery)) continue
+      if (entry.iso >= todayIso) upcoming.push(entry)
+      else past.push(entry)
+    }
+    upcoming.sort((a, b) => (a.iso < b.iso ? -1 : a.iso > b.iso ? 1 : 0))
+    past.sort((a, b) => (a.iso > b.iso ? -1 : a.iso < b.iso ? 1 : 0))
+    return [...upcoming, ...past]
+  }, [searchIndex, searchQuery, today])
+
+  // A selected day only makes sense in the month it was picked from. Keep it
+  // when it still belongs to the visible grid (e.g. a search result jumping to
+  // its month), drop it otherwise.
+  useEffect(() => {
+    setSelectedDay(prev => {
+      if (!prev) return prev
+      const inGrid = grid.hasData && grid.cells.some(c => dayOrdKey(c.gregorian) === prev)
+      return inGrid ? prev : null
+    })
+  }, [grid])
 
   // Derived lists are memoized so re-renders that don't change the underlying
   // occurrences (e.g. opening a selected day) don't rescan all of them.
@@ -372,6 +421,15 @@ export default function Calendar() {
     trackCalendarNav('pick', target.year, target.month)
     setView(target)
     setPickerOpen(false)
+  }
+  // Jump from a search result to its month and select the exact day.
+  const goToOccurrence = (occ) => {
+    if (!occ?.gregorianStart) return
+    if (viewMode === 'gregorian') setView(gregorianMonthOf(occ.gregorianStart))
+    else setView({ year: occ.hijriYear, month: occ.hijriMonth })
+    setSelectedDay(formatISODate(occ.gregorianStart))
+    setSearch('')
+    trackCalendarNav('search', occ.hijriYear, occ.hijriMonth)
   }
   const pickerMonthNames = viewMode === 'gregorian' && pickerYear
     ? Array.from({ length: 12 }, (_, i) => gregorianMonthName(pickerYear, i + 1, lang))
@@ -492,6 +550,59 @@ export default function Calendar() {
             onClick={() => switchMode('gregorian')}
           >{cal.gregorianMode || 'Gregorian'}</button>
         </div>
+
+        {/* Event search across every mapped occurrence */}
+        <div className="cal-search">
+          <input
+            type="search"
+            className="cal-search-input"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            onKeyDown={e => {
+              if (e.key === 'Enter' && searchMatches.length) goToOccurrence(searchMatches[0].occ)
+              if (e.key === 'Escape') setSearch('')
+            }}
+            placeholder={cal.searchPlaceholder || 'Search events...'}
+            aria-label={cal.searchPlaceholder || 'Search events'}
+          />
+          {search && (
+            <button type="button" className="cal-search-clear" onClick={() => setSearch('')} aria-label={cal.close || 'Close'}>×</button>
+          )}
+        </div>
+        {searchQuery && (
+          <div className="cal-search-results">
+            {searchMatches.length === 0 ? (
+              <div className="cal-search-empty">{cal.noSearchResults || 'No matching events'}</div>
+            ) : (
+              <>
+                <div className="cal-search-count">
+                  {searchMatches.length > SEARCH_LIMIT
+                    ? (cal.searchResultsMore || 'Showing first {n} of {total} matches').replace('{n}', SEARCH_LIMIT).replace('{total}', searchMatches.length)
+                    : (cal.searchResults || '{n} matches').replace('{n}', searchMatches.length)}
+                </div>
+                <div className="cal-search-list">
+                  {searchMatches.slice(0, SEARCH_LIMIT).map(({ occ }) => {
+                    const loc = localizedEvent(eventById(occ.id), lang, monthNames)
+                    return (
+                      <button
+                        key={occ.id + '-' + occ.hijriYear + '-' + occ.hijriMonth + '-' + (occ.gregorianStart ? formatISODate(occ.gregorianStart) : '')}
+                        type="button"
+                        className="cal-search-item"
+                        onClick={() => goToOccurrence(occ)}
+                      >
+                        <span className="cal-search-badge">
+                          {occ.hijriDays?.[0]}{monthNamesShort[occ.hijriMonth - 1] ? ` ${monthNamesShort[occ.hijriMonth - 1]}` : ''}
+                        </span>
+                        <span className="cal-search-label">{loc.label}</span>
+                        <span className="cal-search-date">{formatDayMonth(occ.gregorianStart, lang)} {occ.gregorianStart.y}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </>
+            )}
+          </div>
+        )}
 
         {grid.hasData ? (
           <>
