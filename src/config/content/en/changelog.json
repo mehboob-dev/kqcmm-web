@@ -3,6 +3,18 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.18.0",
+        "date": "2026-12-15",
+        "changes": [
+          "Calendar days with events are now tappable — select a day to see its events listed below the month grid.",
+          "Multi-day Islamic events now show on every day they span, not just the first.",
+          "Events that can't be dated yet (pending moon sighting) are listed under 'Not yet configured' instead of silently disappearing.",
+          "Calendar labels, weekday names and dates now follow your selected language.",
+          "The calendar no longer gets stuck on 'Loading...' if its content fails to load, and no longer flashes 'Not yet configured' when it opens.",
+          "Gregorian browsing now stops at months that have no calendar data."
+        ]
+      },
+      {
         "version": "5.17.0",
         "date": "2026-09-02",
         "changes": [

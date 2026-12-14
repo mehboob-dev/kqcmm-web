@@ -4,6 +4,31 @@
 
 Maintain both changelogs together when work lands. Latest version at the top.
 
+## 5.18.0 — 2026-12-15
+
+### User-facing
+- **Calendar page round-trip** — the month grid's event days are now tappable/clickable and expand the day's events below the grid; multi-day events show on every day they span; events that can't be mapped to a date yet are listed under "Not yet configured"; calendar labels/dates follow the selected language; the page no longer sticks on "Loading...", flashes "Not yet configured", or re-renders every minute.
+
+### Internal / docs
+- **`src/pages/Calendar.jsx`**
+  - Consume `usePageContent`'s `error` and render a localized message instead of an endless loading state; default `content`/`title` when a language block is missing.
+  - Guard the persisted `kqcmm_calendar_view` read/write against blocked `localStorage`.
+  - Initialize the viewed month as soon as content loads (nearest configured month via `hijriViewFor`) and only render the grid empty state / Today bar once a view exists, removing the one-frame flash.
+  - Bound Gregorian navigation (`configuredSpan`) to the months that can contain configured Hijri data.
+  - `goPrev`/`goNext` compute the target from `view` in the handler instead of mutating analytics inside a `setView` updater (StrictMode double-invoked it).
+  - Days with events are `role="button"` cells (Enter/Space) that select a day; selection resets on month/view-mode change. Day cells carry `aria-label`s, dots are `aria-hidden`, and the Hijri/Gregorian toggles expose `aria-pressed`.
+  - Weekday headers and the Gregorian month title come from `Intl` using a language→locale map (`en`/`hinglish`→`en-IN`/`urdu`→`ur`); event dates use the same locale instead of the browser default.
+  - The 60s tick keeps the previous `today` object unless the civil date changed; `nextOccurrence`/`splitUpcomingPast`/unavailable-event collection are memoized (hooks kept above the early return).
+  - Countdown renders the full `inDays` template around the number ("in 5 days" instead of "5 days").
+  - Strings loading is cancelled on language change and tolerates failure.
+- **`src/utils/hijriCalendar.js`** — occurrences now carry `gregorianDays` (every covered civil date); new `occurrenceDays()` helper; `splitUpcomingPast` keeps a multi-day occurrence covering today out of the Past list; `hijriLabel` recognizes the app's `urdu` language code; removed unused month-index locals.
+- **`src/config/strings/{en,hinglish}.json`** — new calendar strings: loading, load error, event, prev/next month, Hijri/Gregorian modes, events-on template, close.
+- **`src/styles.css`** — calendar grid-day focus/selected styles, selected-day event list, and the "Not yet configured" details block.
+- **`scripts/test-hijri-calendar.mjs`** — 4 new assertions (multi-day `gregorianDays`, mid-span split behavior, Urdu label suffix). Calendar suite: 130 tests.
+- **Version bump** — `5.17.0` → `5.18.0`, public changelogs (en/hinglish), DEVCHANGELOG, `package.json` and the About version card synchronized.
+
+---
+
 ## 5.17.0 — 2026-09-02
 
 ### User-facing
