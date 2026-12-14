@@ -97,34 +97,78 @@ const icsEscape = (s) => String(s || '')
   .replace(/,/g, '\\,')
   .replace(/\r?\n/g, '\\n')
 
-// A vertical column (Monthly / Other) that scrolls its list within a fixed
-// height — keeps the page compact no matter how many events exist.
-// Capped at 50 initially for past events to avoid mounting thousands of DOM elements.
-function EventColumn({ title, count, items, past, renderEventCard, moreLabel }) {
+// Month-grouped event agenda (Upcoming / Past / Today). Replaces the old
+// side-by-side columns: one vertical list with a Hijri month header per group,
+// optional Monthly/Other filter chips, and a cap for the long past list.
+function EventAgenda({ items, past, renderEventCard, moreLabel, cal, monthNames, showFilter = true }) {
+  const [filter, setFilter] = useState('all')
   const [limit, setLimit] = useState(50)
-  const isCapped = past && items.length > limit
-  const visibleItems = isCapped ? items.slice(0, limit) : items
+
+  const monthly = items.filter(o => o.rule === 'hijri-monthly')
+  const other = items.filter(o => o.rule !== 'hijri-monthly')
+  const filtered = filter === 'monthly' ? monthly : filter === 'other' ? other : items
+  const isCapped = past && filtered.length > limit
+  const visible = isCapped ? filtered.slice(0, limit) : filtered
+
+  // Group by Hijri month-year while preserving list order (upcoming ascending,
+  // past descending as splitUpcomingPast returns them).
+  const groups = []
+  const byKey = new Map()
+  for (const occ of visible) {
+    const key = `${occ.hijriYear}-${occ.hijriMonth}`
+    let group = byKey.get(key)
+    if (!group) {
+      group = { key, year: occ.hijriYear, month: occ.hijriMonth, items: [] }
+      byKey.set(key, group)
+      groups.push(group)
+    }
+    group.items.push(occ)
+  }
+
+  const chips = [
+    ['all', cal.allEvents || 'All', items.length],
+    ['monthly', cal.monthlyEvents || 'Monthly', monthly.length],
+    ['other', cal.otherEvents || 'Other', other.length],
+  ]
 
   return (
-    <div className="cal-col">
-      <div className="cal-col-head">{title} <span className="cal-sec-count">{count}</span></div>
-      {items.length ? (
-        <div className="cal-ev-scroll">
-          <div className="cal-ev-list">
-            {visibleItems.map(occ => renderEventCard(occ, past))}
-          </div>
-          {isCapped && (
+    <div className="cal-agenda-wrap">
+      {showFilter && (
+        <div className="cal-filter-chips" role="group" aria-label={cal.filterEvents || 'Filter events'}>
+          {chips.map(([id, label, count]) => (
             <button
+              key={id}
               type="button"
-              className="cal-more-btn"
-              onClick={() => setLimit(prev => prev + 50)}
+              className={'cal-filter-chip' + (filter === id ? ' active' : '')}
+              aria-pressed={filter === id}
+              onClick={() => { setFilter(id); setLimit(50) }}
             >
+              {label} <span className="cal-filter-count">{count}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      {filtered.length === 0 ? (
+        <div className="cal-agenda-empty">—</div>
+      ) : (
+        <div className="cal-agenda">
+          {groups.map(group => (
+            <div key={group.key} className="cal-agenda-group">
+              <div className="cal-agenda-head">
+                <span className="cal-agenda-month">{monthNames[group.month - 1] || group.month} {group.year}</span>
+                <span className="cal-sec-count">{group.items.length}</span>
+              </div>
+              <div className="cal-ev-list">
+                {group.items.map(occ => renderEventCard(occ, past))}
+              </div>
+            </div>
+          ))}
+          {isCapped && (
+            <button type="button" className="cal-more-btn" onClick={() => setLimit(prev => prev + 50)}>
               {moreLabel || 'Show more (+50)'}
             </button>
           )}
         </div>
-      ) : (
-        <div className="cal-col-empty">—</div>
       )}
     </div>
   )
@@ -370,21 +414,10 @@ export default function Calendar() {
   const selectedEvents = selectedDay ? (eventByOrd.get(selectedDay) || []) : []
   const selectedDate = selectedDay ? parseISODate(selectedDay) : null
 
-  const isMonthly = (occ) => occ.rule === 'hijri-monthly'
-
-  const todayMonthly = todayEvents.filter(isMonthly)
-  const todayOther = todayEvents.filter(o => !isMonthly(o))
-
   const currentMonth = viewMode === 'gregorian'
     ? gregorianMonthOf(today)
     : hijriMonthOf(data.monthStarts, today)
   const isCurrentView = view && currentMonth && view.year === currentMonth.year && view.month === currentMonth.month
-
-  // Split events by type: monthly (recurring every month) vs. other (one-off).
-  const monthlyUpcoming = eventList.filter(isMonthly)
-  const otherUpcoming = eventList.filter(o => !isMonthly(o))
-  const monthlyPast = pastEvents.filter(isMonthly)
-  const otherPast = pastEvents.filter(o => !isMonthly(o))
 
   // Configured min/max Hijri months (only slots with a set gregorianStart)
   const configured = (data.monthStarts || []).filter(ms => ms.gregorianStart)
@@ -797,10 +830,7 @@ export default function Calendar() {
             <h3 className="cal-sec-title">{cal.todayEvents || "Today's Events"}</h3>
             <span className="cal-sec-count">{todayEvents.length}</span>
           </div>
-          <div className="cal-col-grid">
-            <EventColumn title={cal.monthlyEvents || 'Monthly'} count={todayMonthly.length} items={todayMonthly} past={false} renderEventCard={renderEventCard} />
-            <EventColumn title={cal.otherEvents || 'Other Events'} count={todayOther.length} items={todayOther} past={false} renderEventCard={renderEventCard} />
-          </div>
+          <EventAgenda items={todayEvents} renderEventCard={renderEventCard} cal={cal} monthNames={monthNames} showFilter={false} />
         </div>
       ) : next ? (
         <div className="cal-nextstrip">
@@ -848,10 +878,7 @@ export default function Calendar() {
                 <h3 className="cal-sec-title">{cal.eventList || 'Upcoming Events'}</h3>
                 <span className="cal-sec-count">{eventList.length}</span>
               </div>
-              <div className="cal-col-grid">
-                <EventColumn title={cal.monthlyEvents || 'Monthly'} count={monthlyUpcoming.length} items={monthlyUpcoming} past={false} renderEventCard={renderEventCard} />
-                <EventColumn title={cal.otherEvents || 'Other Events'} count={otherUpcoming.length} items={otherUpcoming} past={false} renderEventCard={renderEventCard} />
-              </div>
+              <EventAgenda items={eventList} renderEventCard={renderEventCard} cal={cal} monthNames={monthNames} />
             </div>
           )}
 
@@ -862,10 +889,7 @@ export default function Calendar() {
                 <h3 className="cal-sec-title">{cal.pastEvents || 'Past Events'}</h3>
                 <span className="cal-sec-count">{pastEvents.length}</span>
               </div>
-              <div className="cal-col-grid">
-                <EventColumn title={cal.monthlyEvents || 'Monthly'} count={monthlyPast.length} items={monthlyPast} past renderEventCard={renderEventCard} moreLabel={cal.showMore} />
-                <EventColumn title={cal.otherEvents || 'Other Events'} count={otherPast.length} items={otherPast} past renderEventCard={renderEventCard} moreLabel={cal.showMore} />
-              </div>
+              <EventAgenda items={pastEvents} past renderEventCard={renderEventCard} moreLabel={cal.showMore} cal={cal} monthNames={monthNames} />
             </div>
           )}
         </>

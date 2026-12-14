@@ -1146,60 +1146,67 @@ strong { font-weight: 700; }
   padding: 0.12em 0.5em;
   border-radius: 0.8em;
 }
-/* Event cards */
-/* Horizontal event rows (Upcoming / Past) — fixed height, no infinite scroll */
+/* Horizontal event rows (Upcoming / Past) */
 .cal-row {
   margin-bottom: 1.4em;
 }
-/* Two side-by-side vertical columns (Monthly | Other) per section */
-.cal-col-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.8em;
-}
-.cal-col {
+/* Agenda: month-grouped event lists with filter chips */
+.cal-agenda-wrap {
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 0.8em;
-  padding: 0.6em;
+  padding: 0.7em;
 }
-.cal-col-head {
+.cal-filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35em;
+  margin-bottom: 0.7em;
+}
+.cal-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.35em 0.7em;
+  font: inherit;
+  font-size: 0.75em;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: var(--bg-card-alt);
+  border: 1px solid var(--border);
+  border-radius: 1.2em;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.cal-filter-chip:hover { color: var(--accent); border-color: var(--accent); }
+.cal-filter-chip.active {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.cal-filter-count { font-size: 0.9em; opacity: 0.8; }
+.cal-agenda-group + .cal-agenda-group { margin-top: 1em; }
+.cal-agenda-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  font-size: 0.78em;
+  gap: 0.5em;
+  padding: 0 0.2em 0.4em;
+  margin-bottom: 0.45em;
+  border-bottom: 1px solid var(--border);
+}
+.cal-agenda-month {
+  font-size: 0.8em;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--text-heading);
-  font-weight: 700;
-  padding: 0.2em 0.2em 0.5em;
-  margin-bottom: 0.4em;
-  border-bottom: 1px solid var(--border);
 }
-.cal-col .cal-ev-list {
-  margin-bottom: 0;
-}
-.cal-col-empty {
+.cal-agenda .cal-ev-list { margin-bottom: 0; }
+.cal-agenda-empty {
   color: var(--text-muted);
   font-size: 0.85em;
   text-align: center;
   padding: 1em 0;
-}
-/* Scrollable list inside each column — fixed height, no page growth */
-.cal-ev-scroll {
-  max-height: 20em;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  padding-right: 0.2em;
-}
-/* Mobile: stack the two columns to a single column */
-@media (max-width: 640px) {
-  .cal-col-grid {
-    grid-template-columns: 1fr;
-  }
-  .cal-ev-scroll {
-    max-height: 14em;
-  }
 }
 
 .cal-more-btn {

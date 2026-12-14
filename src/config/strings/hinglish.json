@@ -45,6 +45,8 @@
     "pastEvents": "Guzre Hue Events",
     "monthlyEvents": "Mahine Ke",
     "otherEvents": "Doosre Events",
+    "allEvents": "Sab",
+    "filterEvents": "Events filter karein",
     "unavailable": "Abhi set nahi hai",
     "unavailableHint": "Admin ne is tareekh ke liye moon sighting abhi confirm nahi ki hai.",
     "noUpcoming": "Koi upcoming event nahi hai",
