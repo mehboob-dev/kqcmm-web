@@ -13,6 +13,8 @@ import {
   localizedEvent,
   hijriLabel,
   formatISODate,
+  parseISODate,
+  dayOrdinal,
   buildMonthGrid,
   hijriMonthOf,
   buildGregorianMonthGrid,
@@ -39,6 +41,33 @@ function formatDisplayDate({ y, m, d }) {
 function formatDayMonth({ y, m, d }) {
   const date = new Date(y, m - 1, d)
   return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+}
+
+// Nearest configured Hijri month to a civil date: the containing month when
+// known, else the first configured month when the date precedes the table and
+// the last one when it follows it. Avoids jumping to the oldest month when
+// today is outside the configured window.
+function hijriViewFor(monthStarts, date) {
+  const configured = (monthStarts || []).filter(ms => ms.gregorianStart)
+  if (!configured.length) return null
+  if (formatISODate(date) < configured[0].gregorianStart) {
+    return { year: configured[0].hijriYear, month: configured[0].hijriMonth }
+  }
+  const cur = hijriMonthOf(monthStarts, date)
+  if (cur) return cur
+  const last = configured[configured.length - 1]
+  return { year: last.hijriYear, month: last.hijriMonth }
+}
+
+// First/last day (ordinals) covered by the configured month starts. Used to
+// bound Gregorian navigation to months that can actually contain Hijri data.
+function configuredSpan(monthStarts) {
+  const configured = (monthStarts || []).filter(ms => ms.gregorianStart)
+  if (!configured.length) return null
+  const first = parseISODate(configured[0].gregorianStart)
+  const last = parseISODate(configured[configured.length - 1].gregorianStart)
+  if (!first || !last) return null
+  return { first: dayOrdinal(first), last: dayOrdinal(last) }
 }
 
 // A vertical column (Monthly / Other) that scrolls its list within a fixed
@@ -103,18 +132,14 @@ export default function Calendar() {
 
   // Initialize view to the current month (Hijri or Gregorian) based on viewMode
   useEffect(() => {
-    if (!data) return
-    if (!view) {
-      if (viewMode === 'gregorian') {
-        setView(gregorianMonthOf(todayLocal()))
-        return
-      }
-      const cur = hijriMonthOf(data.monthStarts, todayLocal())
-      const fallback = (data.monthStarts || []).find(ms => ms.gregorianStart)
-      const target = cur || (fallback ? { year: fallback.hijriYear, month: fallback.hijriMonth } : null)
-      if (target) setView(target)
+    if (!data || view) return
+    if (viewMode === 'gregorian') {
+      setView(gregorianMonthOf(today))
+      return
     }
-  }, [view, viewMode, data])
+    const target = hijriViewFor(data.monthStarts, today)
+    if (target) setView(target)
+  }, [view, viewMode, data, today])
 
   // Reset view when toggling modes so nav starts at the current month
   const switchMode = (mode) => {
@@ -123,12 +148,8 @@ export default function Calendar() {
     setViewMode(mode)
     try { localStorage.setItem('kqcmm_calendar_view', mode) } catch { /* storage blocked — keep in-memory */ }
     trackCalendarToggle(mode)
-    if (mode === 'gregorian') setView(gregorianMonthOf(todayLocal()))
-    else {
-      const cur = hijriMonthOf(data.monthStarts, todayLocal())
-      const fallback = (data.monthStarts || []).find(ms => ms.gregorianStart)
-      setView(cur || (fallback ? { year: fallback.hijriYear, month: fallback.hijriMonth } : null))
-    }
+    if (mode === 'gregorian') setView(gregorianMonthOf(today))
+    else setView(hijriViewFor(data.monthStarts, today))
   }
 
   // Memoize occurrence derivation: enumerateOccurrences builds brand-new object
@@ -268,9 +289,18 @@ export default function Calendar() {
   // lexicographically), which disabled backward navigation past month 12 of
   // 1447 — making the first configured month unreachable in the Hijri grid.
   const keyOf = (m) => m ? m.year * 100 + m.month : 0
-  // Hijri mode: bound nav to configured min/max. Gregorian mode: unbounded.
-  const canPrev = viewMode === 'gregorian' ? !!view : !!(minMonth && view && keyOf(view) > keyOf(minMonth))
-  const canNext = viewMode === 'gregorian' ? !!view : !!(maxMonth && view && keyOf(view) < keyOf(maxMonth))
+  // Hijri mode: bound nav to configured min/max. Gregorian mode: bound to the
+  // Gregorian months that can contain configured Hijri data (the last Hijri
+  // month may extend up to 30 days past its start).
+  const span = configuredSpan(data.monthStarts)
+  const viewStartOrd = view ? dayOrdinal({ y: view.year, m: view.month, d: 1 }) : 0
+  const viewEndOrd = view ? dayOrdinal({ y: view.year, m: view.month + 1, d: 1 }) - 1 : 0
+  const canPrev = viewMode === 'gregorian'
+    ? !!(view && span && viewEndOrd >= span.first)
+    : !!(minMonth && view && keyOf(view) > keyOf(minMonth))
+  const canNext = viewMode === 'gregorian'
+    ? !!(view && span && viewStartOrd <= span.last + 29)
+    : !!(maxMonth && view && keyOf(view) < keyOf(maxMonth))
 
   const shiftMonth = (prev, delta) => {
     if (!prev) return prev
@@ -393,11 +423,11 @@ export default function Calendar() {
               <span className="cal-legend-item"><span className="cal-legend-dot cal-legend-dot-event" /> Event</span>
             </div>
           </>
-        ) : (
+        ) : view ? (
           <div className="cal-grid-empty">{cal.unavailable || 'Not yet configured'}</div>
-        )}
+        ) : null}
 
-        {!isCurrentView && (
+        {view && !isCurrentView && (
           <div className="cal-grid-todaybar">
             <button className="cal-today-btn" onClick={goToday}>← {cal.todayLabel || 'Today'}</button>
           </div>
