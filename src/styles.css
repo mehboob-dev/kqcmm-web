@@ -1076,6 +1076,28 @@ strong { font-weight: 700; }
 .cal-selected-close:hover {
   color: var(--text);
 }
+
+/* Events that can't be mapped to a Gregorian date yet */
+.cal-unavail {
+  margin: 0.4em 0 1.2em;
+  font-size: 0.85em;
+  color: var(--text-muted);
+}
+.cal-unavail summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent);
+}
+.cal-unavail-hint {
+  margin: 0.5em 0;
+}
+.cal-unavail-list {
+  margin: 0;
+  padding-left: 1.2em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+}
 .cal-ev {
   display: flex;
   align-items: center;

@@ -268,6 +268,21 @@ export default function Calendar() {
   // occurrences (e.g. opening a selected day) don't rescan all of them.
   const next = useMemo(() => nextOccurrence(occurrences, today), [occurrences, today])
   const { eventList, pastEvents } = useMemo(() => splitUpcomingPast(available, today), [available, today])
+  // Unavailable occurrences (e.g. day 30 of a proven 29-day month, or a month
+  // whose start isn't set) can't be placed on a date. Dedupe them so the page
+  // can list them once under "Not yet configured" instead of silently hiding them.
+  const unavailableEvents = useMemo(() => {
+    const seen = new Set()
+    const list = []
+    for (const o of occurrences) {
+      if (o.available) continue
+      const k = `${o.id}-${o.hijriYear || ''}-${o.hijriMonth || ''}`
+      if (seen.has(k)) continue
+      seen.add(k)
+      list.push(o)
+    }
+    return list
+  }, [occurrences])
 
   if (loading) {
     return (
@@ -505,6 +520,28 @@ export default function Calendar() {
             {selectedEvents.map(occ => renderEventCard(occ, false))}
           </div>
         </div>
+      )}
+
+      {/* CONFIG GAPS — events that can't be mapped to a Gregorian date yet */}
+      {unavailableEvents.length > 0 && (
+        <details className="cal-unavail">
+          <summary>{cal.unavailable || 'Not yet configured'} ({unavailableEvents.length})</summary>
+          <p className="cal-unavail-hint">{cal.unavailableHint || 'The admin has not yet confirmed the moon sighting for this date.'}</p>
+          <ul className="cal-unavail-list">
+            {unavailableEvents.map(o => {
+              const when = [
+                o.hijriDays?.length ? o.hijriDays.join(', ') : null,
+                o.hijriMonth ? (monthNamesShort[o.hijriMonth - 1] || o.hijriMonth) : null,
+                o.hijriYear || null,
+              ].filter(Boolean).join(' ')
+              return (
+                <li key={`${o.id}-${o.hijriYear || ''}-${o.hijriMonth || ''}`}>
+                  {localizedEvent(eventById(o.id), lang, monthNames).label}{when ? ` — ${when}` : ''}
+                </li>
+              )
+            })}
+          </ul>
+        </details>
       )}
 
       {/* TODAY'S EVENTS — all events mapped to today, split into
