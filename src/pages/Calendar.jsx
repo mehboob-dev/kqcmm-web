@@ -1,4 +1,5 @@
 import SeoHead from '../components/SeoHead'
+import { useSearchParams } from 'react-router-dom'
 import { useState, useEffect, useMemo, useRef, useCallback, useDeferredValue, memo } from 'react'
 import { useLanguage } from '../context/LanguageContext'
 import { trackCalendarNav, trackCalendarToggle, trackCalendarEvent } from '../utils/analytics'
@@ -225,6 +226,9 @@ function CollapsibleSection({ title, count, defaultOpen = true, children }) {
 export default function Calendar() {
   const { lang } = useLanguage()
   const { data, loading, error, retry } = usePageContent(lang, 'calendar')
+  // The selected day is mirrored into ?date=YYYY-MM-DD so a calendar view can
+  // be shared/bookmarked; it is also read back on load (see below).
+  const [searchParams, setSearchParams] = useSearchParams()
   const [strings, setStrings] = useState(null)
   const [today, setToday] = useState(() => todayLocal())
   // view mode: 'hijri' (Hijri month grid) or 'gregorian' (Gregorian month grid)
@@ -240,7 +244,11 @@ export default function Calendar() {
   // viewed month { year, month } — init to the month containing today
   const [view, setView] = useState(null)
   // ISO date of the grid day whose events are expanded below the grid
-  const [selectedDay, setSelectedDay] = useState(null)
+  // (initialized from ?date= so shared links open on the right day).
+  const [selectedDay, setSelectedDay] = useState(() => {
+    const fromUrl = searchParams.get('date')
+    return parseISODate(fromUrl) ? fromUrl : null
+  })
   // month/year picker panel under the grid header (open state + browsed year)
   const [pickerOpen, setPickerOpen] = useState(false)
   const [pickerYear, setPickerYear] = useState(null)
@@ -276,16 +284,34 @@ export default function Calendar() {
     return () => clearInterval(id)
   }, [])
 
-  // Initialize view to the current month (Hijri or Gregorian) based on viewMode
+  // Initialize view to the current month (Hijri or Gregorian) based on viewMode.
+  // A ?date= from a shared link wins: open the month containing that day.
   useEffect(() => {
     if (!data || view) return
+    const linkedDate = selectedDay ? parseISODate(selectedDay) : null
+    if (linkedDate) {
+      if (viewMode === 'gregorian') { setView(gregorianMonthOf(linkedDate)); return }
+      const linkedMonth = hijriMonthOf(data.monthStarts, linkedDate)
+      if (linkedMonth) { setView(linkedMonth); return }
+    }
     if (viewMode === 'gregorian') {
       setView(gregorianMonthOf(today))
       return
     }
     const target = hijriViewFor(data.monthStarts, today)
     if (target) setView(target)
-  }, [view, viewMode, data, today])
+  }, [view, viewMode, data, today, selectedDay])
+
+  // Keep ?date= in step with the selection so the address bar is always
+  // shareable (replace, not push, so back doesn't walk through every tap).
+  useEffect(() => {
+    const current = searchParams.get('date') || ''
+    if (current === (selectedDay || '')) return
+    const params = new URLSearchParams(searchParams)
+    if (selectedDay) params.set('date', selectedDay)
+    else params.delete('date')
+    setSearchParams(params, { replace: true })
+  }, [selectedDay, searchParams, setSearchParams])
 
   // Reset view when toggling modes so nav starts at the current month
   const switchMode = (mode) => {
@@ -670,6 +696,13 @@ export default function Calendar() {
     trackCalendarEvent('ics', detail.id)
   }
 
+  // Link that reopens the calendar on a specific day (?date=).
+  const shareUrlFor = (occ) => {
+    const url = new URL(window.location.href)
+    if (occ?.gregorianStart) url.searchParams.set('date', formatISODate(occ.gregorianStart))
+    return url.toString()
+  }
+
   const shareDetail = async () => {
     if (!detail) return
     const loc = localizedEvent(eventById(detail.id), lang, monthNames)
@@ -680,11 +713,11 @@ export default function Calendar() {
     const text = `${loc.label} · ${hijriText} · ${formatOccurrenceDate(detail, lang)}`
     trackCalendarEvent('share', detail.id)
     if (navigator.share) {
-      try { await navigator.share({ title: loc.label, text }) } catch { /* user cancelled */ }
+      try { await navigator.share({ title: loc.label, text, url: shareUrlFor(detail) }) } catch { /* user cancelled */ }
       return
     }
     try {
-      await navigator.clipboard.writeText(`${text}\n${window.location.href}`)
+      await navigator.clipboard.writeText(`${text}\n${shareUrlFor(detail)}`)
       setShareStatus(cal.copied || 'Copied')
       setTimeout(() => setShareStatus(''), 2500)
     } catch {
