@@ -7,7 +7,6 @@ import { usePageContent } from '../config/content'
 import { routeForPage } from '../config/pageRoutes'
 import {
   todayLocal,
-  todayHijri,
   enumerateOccurrences,
   nextOccurrence,
   localizedEvent,
@@ -176,7 +175,7 @@ function EventAgenda({ items, past, renderEventCard, moreLabel, cal, monthNames,
 
 export default function Calendar() {
   const { lang } = useLanguage()
-  const { data, loading, error } = usePageContent(lang, 'calendar')
+  const { data, loading, error, retry } = usePageContent(lang, 'calendar')
   const [strings, setStrings] = useState(null)
   const [today, setToday] = useState(() => todayLocal())
   // view mode: 'hijri' (Hijri month grid) or 'gregorian' (Gregorian month grid)
@@ -384,21 +383,38 @@ export default function Calendar() {
   if (loading) {
     return (
       <div className="content-page">
-        <p style={{ color: 'var(--text-muted)', textAlign: 'center', padding: 40 }}>
-          {strings?.calendar?.loading || 'Loading...'}
-        </p>
+        <p className="sr-only" role="status">{strings?.calendar?.loading || 'Loading...'}</p>
+        <div className="cal-grid-card cal-skeleton" aria-hidden="true">
+          <div className="cal-skeleton-nav">
+            <span className="cal-skeleton-block cal-skeleton-btn" />
+            <span className="cal-skeleton-block cal-skeleton-title" />
+            <span className="cal-skeleton-block cal-skeleton-btn" />
+          </div>
+          <div className="cal-skeleton-toggle">
+            <span className="cal-skeleton-block" />
+            <span className="cal-skeleton-block" />
+          </div>
+          <div className="cal-skeleton-grid">
+            {Array.from({ length: 35 }).map((_, i) => <span key={i} className="cal-skeleton-cell" />)}
+          </div>
+        </div>
       </div>
     )
   }
 
-  // Content failed to load (or resolved empty): show a message instead of
-  // spinning forever on the loading state.
+  // Content failed to load (or resolved empty): show a message + retry instead
+  // of spinning forever on the loading state.
   if (error || !data) {
     return (
       <div className="content-page">
-        <p style={{ color: 'var(--text-muted)', textAlign: 'center', padding: 40 }}>
-          {strings?.calendar?.loadError || 'Unable to load the calendar. Please try again later.'}
-        </p>
+        <div className="cal-error" role="alert">
+          <p className="cal-error-text">
+            {strings?.calendar?.loadError || 'Unable to load the calendar. Please try again later.'}
+          </p>
+          <button type="button" className="cal-today-btn" onClick={retry}>
+            {strings?.calendar?.retry || 'Try again'}
+          </button>
+        </div>
       </div>
     )
   }
@@ -406,9 +422,34 @@ export default function Calendar() {
   const content = data[lang] || data.en || {}
   const title = content.title || ''
 
-  const todayH = todayHijri(data.monthStarts)
   const monthNames = data.monthNames || []
   const monthNamesShort = data.monthNamesShort || []
+
+  // Subtitle under the month title: the same month span in the other calendar,
+  // so both dates are always visible at a glance (no empty subtitle).
+  let gridSub = ''
+  if (grid.hasData) {
+    if (viewMode === 'gregorian') {
+      const mapped = grid.cells.filter(c => c.hijriDay != null)
+      if (mapped.length) {
+        const first = mapped[0]
+        const last = mapped[mapped.length - 1]
+        const firstLabel = `${first.hijriDay} ${monthNames[first.hijriMonth - 1] || ''}`
+        const lastLabel = `${last.hijriDay} ${monthNames[last.hijriMonth - 1] || ''} ${last.hijriYear}`
+        gridSub = first.hijriYear === last.hijriYear
+          ? `${firstLabel} – ${lastLabel}`
+          : `${firstLabel} ${first.hijriYear} – ${lastLabel}`
+      }
+    } else {
+      const first = grid.cells[0]?.gregorian
+      const last = grid.cells[grid.cells.length - 1]?.gregorian
+      if (first && last) {
+        gridSub = first.y === last.y && first.m === last.m
+          ? `${gregorianMonthName(first.y, first.m, lang)} ${first.y}`
+          : `${formatDayMonth(first, lang)} – ${formatDayMonth(last, lang)} ${last.y}`
+      }
+    }
+  }
 
   const cal = strings?.calendar || {}
   const selectedEvents = selectedDay ? (eventByOrd.get(selectedDay) || []) : []
@@ -632,11 +673,7 @@ export default function Calendar() {
                 : ''}
               <span className={'cal-grid-title-caret' + (pickerOpen ? ' is-open' : '')} aria-hidden="true">▾</span>
             </span>
-            <span className="cal-grid-sub">
-              {grid.hasData && isCurrentView && todayH.ok
-                ? hijriLabel(todayH.hijriYear, todayH.hijriMonth, todayH.hijriDay, monthNames, lang)
-                : ''}
-            </span>
+            <span className="cal-grid-sub">{gridSub}</span>
           </button>
           <button className="cal-nav-btn" onClick={goNext} disabled={!canNext} aria-label={cal.nextMonth || 'Next month'}>›</button>
         </div>
@@ -742,7 +779,7 @@ export default function Calendar() {
             <div className="cal-grid-weekdays">
               {weekdayLabels(lang).map((w, i) => <div key={i} className="cal-grid-wd">{w}</div>)}
             </div>
-            <div className="cal-grid-days" onTouchStart={onGridTouchStart} onTouchEnd={onGridTouchEnd}>
+            <div key={`${viewMode}-${grid.year}-${grid.month}`} className="cal-grid-days" onTouchStart={onGridTouchStart} onTouchEnd={onGridTouchEnd}>
               {Array.from({ length: grid.firstWeekday }).map((_, i) => <div key={'b' + i} className="cal-grid-day cal-grid-blank" />)}
               {grid.cells.map(cell => {
                 const iso = dayOrdKey(cell.gregorian)

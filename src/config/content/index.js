@@ -39,10 +39,13 @@ export function usePageContent(lang, contentFile) {
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  // Bumping `attempt` re-runs the load effect, powering the `retry` action.
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     let active = true
     setLoading(true)
+    setError(null)
     if (!contentFile) {
       setData(null)
       setLoading(false)
@@ -62,9 +65,11 @@ export function usePageContent(lang, contentFile) {
         }
       })
     return () => { active = false }
-  }, [lang, contentFile])
+  }, [lang, contentFile, attempt])
 
-  return { data, loading, error }
+  const retry = () => setAttempt(a => a + 1)
+
+  return { data, loading, error, retry }
 }
 
 // Re-export the pure locale resolver (also available standalone for tests).

@@ -54,6 +54,7 @@
     "showMore": "Show more (+50)",
     "loading": "Loading...",
     "loadError": "Unable to load the calendar. Please try again later.",
+    "retry": "Try again",
     "eventLabel": "Event",
     "prevMonth": "Previous month",
     "nextMonth": "Next month",
