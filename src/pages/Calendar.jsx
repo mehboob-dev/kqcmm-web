@@ -173,6 +173,27 @@ function EventAgenda({ items, past, renderEventCard, moreLabel, cal, monthNames,
   )
 }
 
+// Collapsible section header for the calendar's stacked blocks. Keeps the
+// page short on mobile: Past starts collapsed, everything else starts open.
+function CollapsibleSection({ title, count, defaultOpen = true, children }) {
+  const [open, setOpen] = useState(defaultOpen)
+  return (
+    <div className="cal-row">
+      <button
+        type="button"
+        className="cal-sec-head cal-sec-toggle"
+        aria-expanded={open}
+        onClick={() => setOpen(o => !o)}
+      >
+        <span className="cal-sec-title" role="heading" aria-level="3">{title}</span>
+        <span className="cal-sec-count">{count}</span>
+        <span className={'cal-sec-chevron' + (open ? ' is-open' : '')} aria-hidden="true">▾</span>
+      </button>
+      {open && children}
+    </div>
+  )
+}
+
 export default function Calendar() {
   const { lang } = useLanguage()
   const { data, loading, error, retry } = usePageContent(lang, 'calendar')
@@ -205,6 +226,7 @@ export default function Calendar() {
   // roving tabindex: index (into grid.cells) of the single focusable day
   const [focusIdx, setFocusIdx] = useState(0)
   const dayRefs = useRef([])
+  const selectedRowRef = useRef(null)
 
   useEffect(() => {
     let active = true
@@ -397,6 +419,14 @@ export default function Calendar() {
     const todayIdx = grid.cells.findIndex(c => c.isToday)
     setFocusIdx(todayIdx >= 0 ? todayIdx : 0)
   }, [grid])
+
+  // Tapping a day on mobile expands the list BELOW the grid, which may be off
+  // screen. Bring it into view without yanking the page when it already is.
+  useEffect(() => {
+    if (!selectedDay || !selectedRowRef.current) return
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
+    selectedRowRef.current.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' })
+  }, [selectedDay])
 
   // Derived lists are memoized so re-renders that don't change the underlying
   // occurrences (e.g. opening a selected day) don't rescan all of them.
@@ -910,7 +940,7 @@ export default function Calendar() {
 
       {/* SELECTED DAY — events for the tapped/clicked grid day */}
       {selectedDay && selectedEvents.length > 0 && (
-        <div className="cal-row cal-selected-row">
+        <div className="cal-row cal-selected-row" ref={selectedRowRef}>
           <div className="cal-sec-head">
             <h3 className="cal-sec-title">
               {(cal.eventsOn || 'Events on {date}').replace('{date}', formatDisplayDate(selectedDate, lang))}
@@ -928,15 +958,19 @@ export default function Calendar() {
           Monthly | Other columns. When none are scheduled today, show the
           next upcoming event as a countdown strip instead. */}
       {todayEvents.length > 0 ? (
-        <div className="cal-row">
-          <div className="cal-sec-head">
-            <h3 className="cal-sec-title">{cal.todayEvents || "Today's Events"}</h3>
-            <span className="cal-sec-count">{todayEvents.length}</span>
-          </div>
+        <CollapsibleSection title={cal.todayEvents || "Today's Events"} count={todayEvents.length}>
           <EventAgenda items={todayEvents} renderEventCard={renderEventCard} cal={cal} monthNames={monthNames} showFilter={false} />
-        </div>
+        </CollapsibleSection>
       ) : next ? (
-        <div className="cal-nextstrip">
+        <div
+          className="cal-nextstrip"
+          role="button"
+          tabIndex={0}
+          onClick={() => openDetail(next.occurrence)}
+          onKeyDown={e => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(next.occurrence) }
+          }}
+        >
           <div className="cal-nextstrip-body">
             <div className="cal-nextstrip-label">{cal.nextEvent || 'Next Event'}</div>
             <div className="cal-nextstrip-title">
@@ -976,24 +1010,16 @@ export default function Calendar() {
         <>
           {/* Upcoming */}
           {eventList.length > 0 && (
-            <div className="cal-row">
-              <div className="cal-sec-head">
-                <h3 className="cal-sec-title">{cal.eventList || 'Upcoming Events'}</h3>
-                <span className="cal-sec-count">{eventList.length}</span>
-              </div>
+            <CollapsibleSection title={cal.eventList || 'Upcoming Events'} count={eventList.length}>
               <EventAgenda items={eventList} renderEventCard={renderEventCard} cal={cal} monthNames={monthNames} />
-            </div>
+            </CollapsibleSection>
           )}
 
           {/* Past */}
           {pastEvents.length > 0 && (
-            <div className="cal-row">
-              <div className="cal-sec-head">
-                <h3 className="cal-sec-title">{cal.pastEvents || 'Past Events'}</h3>
-                <span className="cal-sec-count">{pastEvents.length}</span>
-              </div>
+            <CollapsibleSection title={cal.pastEvents || 'Past Events'} count={pastEvents.length} defaultOpen={false}>
               <EventAgenda items={pastEvents} past renderEventCard={renderEventCard} moreLabel={cal.showMore} cal={cal} monthNames={monthNames} />
-            </div>
+            </CollapsibleSection>
           )}
         </>
       )}

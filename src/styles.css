@@ -977,6 +977,10 @@ strong { font-weight: 700; }
   color: var(--text-muted);
   line-height: 1;
   font-variant-numeric: tabular-nums;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .cal-grid-day.is-today {
   background: var(--accent);
@@ -1083,9 +1087,29 @@ strong { font-weight: 700; }
 .cal-search-item:focus-visible,
 .cal-search-clear:focus-visible,
 .cal-sheet-btn:focus-visible,
-.cal-selected-close:focus-visible {
+.cal-selected-close:focus-visible,
+.cal-sec-toggle:focus-visible,
+.cal-nextstrip:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* Very narrow phones: tighten the grid so 7 columns + two-line cells fit even
+   at the app's largest font-size setting. */
+@media (max-width: 380px) {
+  .cal-grid-card { padding: 0.8em 0.6em 0.7em; }
+  .cal-grid-weekdays,
+  .cal-grid-week,
+  .cal-grid-days { gap: 0.15em; }
+  .cal-grid-day {
+    min-height: 2.7em;
+    padding: 0.2em 0 0.45em;
+    border-radius: 0.45em;
+  }
+  .cal-grid-daynum { font-size: 0.85em; }
+  .cal-grid-greg { font-size: 0.55em; }
+  .cal-grid-wd { font-size: 0.62em; }
+  .cal-search-input { font-size: 0.8em; }
 }
 
 /* Visually hidden but readable by assistive tech */
@@ -1166,6 +1190,7 @@ strong { font-weight: 700; }
   align-items: center;
   justify-content: space-between;
   gap: 0.9em;
+  cursor: pointer;
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-left: 0.25em solid var(--accent);
@@ -1223,7 +1248,7 @@ strong { font-weight: 700; }
   color: rgba(255, 255, 255, 0.9);
   margin-top: 0.1em;
 }
-.cal-nextstrip-empty { justify-content: flex-start; }
+.cal-nextstrip-empty { justify-content: flex-start; cursor: default; }
 
 /* Section headers */
 .cal-sec-head {
@@ -1248,6 +1273,24 @@ strong { font-weight: 700; }
   padding: 0.12em 0.5em;
   border-radius: 0.8em;
 }
+/* Collapsible section header (button) */
+.cal-sec-toggle {
+  width: 100%;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.cal-sec-chevron {
+  margin-left: auto;
+  font-size: 0.8em;
+  color: var(--text-muted);
+  transition: transform 0.15s ease;
+}
+.cal-sec-chevron.is-open { transform: rotate(180deg); }
 /* Horizontal event rows (Upcoming / Past) */
 .cal-row {
   margin-bottom: 1.4em;
@@ -1342,6 +1385,7 @@ strong { font-weight: 700; }
   overflow-y: auto;
   padding-right: 0.2em;
 }
+.cal-selected-row { scroll-margin-top: 4em; }
 .cal-selected-close {
   margin-left: auto;
   padding: 0 0.35em;
