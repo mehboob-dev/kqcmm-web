@@ -3,6 +3,16 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.19.0",
+        "date": "2026-12-15",
+        "changes": [
+          "Jump around the calendar faster: tap the month name to pick any month or year, or swipe the month grid left/right.",
+          "Search all Islamic events by name, Hijri month or Gregorian date from the calendar page.",
+          "Tap any event to see its full details, add it to your device calendar (.ics), or share it.",
+          "Upcoming and Past events are now grouped by Hijri month, with All / Monthly / Other filters."
+        ]
+      },
+      {
         "version": "5.18.0",
         "date": "2026-12-15",
         "changes": [

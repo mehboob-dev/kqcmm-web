@@ -4,6 +4,30 @@
 
 Maintain both changelogs together when work lands. Latest version at the top.
 
+## 5.19.0 — 2026-12-15
+
+### User-facing
+- **Calendar navigation** — tap the month header to jump to any month/year (with a year stepper), or swipe the month grid left/right.
+- **Event search** — search every mapped event by name, Hijri month or Gregorian date; picking a result jumps to its month and selects its day.
+- **Event details** — tapping any event opens a detail sheet with the full description, "Add to calendar" (.ics export) and Share.
+- **Month-grouped agenda** — Upcoming and Past lists are grouped by Hijri month with All / Monthly / Other filter chips instead of four fixed-height columns.
+
+### Internal / docs
+- **`src/pages/Calendar.jsx`**
+  - Month picker panel (`pickerOpen`/`pickerYear`) with Hijri min/max bounds, disabled out-of-range months and an active-month highlight; selections tracked as `calendar_nav` direction "pick".
+  - Touch swipe handlers on the day grid (40px threshold, horizontal-dominant) for prev/next month.
+  - Search index over all mapped occurrences (`searchIndex`) and upcoming-first ordering (`searchMatches`, capped at `SEARCH_LIMIT = 40`); Enter jumps to the first match, Escape clears. `goToOccurrence` switches the grid to the match's month and selects its day (`calendar_nav` direction "search").
+  - The selected-day reset now keeps a selection that still belongs to the visible grid (so a search jump can select a day) and drops it when the grid changes away, instead of clearing on every view change.
+  - Event detail sheet: `detail` occurrence state, Escape/backdrop close, all-day `.ics` builder (`icsDate`/`icsEscape`, exclusive DTEND, stable UID), Web Share with clipboard fallback.
+  - Event cards are now real `<button>`s; `EventColumn` was replaced by the month-grouped `EventAgenda` (filter chips + per-filter 50-item past cap).
+- **`src/utils/analytics.js`** — new `trackCalendarEvent(action, eventId)` (`calendar_event` with open/ics/share actions).
+- **`src/config/strings/{en,hinglish}.json`** — new calendar strings: month picker + year labels, search placeholder/results, add-to-calendar, share, copied, all/filter labels.
+- **`src/styles.css`** — month picker, search, agenda/filter-chip and detail-sheet styles; removed the old column/scroll styles.
+- **`docs/components.md`** and **`docs/suggestions.md`** updated for the new Calendar behavior.
+- **Version bump** — `5.18.0` → `5.19.0`; public changelogs (en/hinglish), DEVCHANGELOG, `package.json` and the About version card synchronized.
+
+---
+
 ## 5.18.0 — 2026-12-15
 
 ### User-facing

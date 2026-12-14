@@ -3,6 +3,16 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.19.0",
+        "date": "2026-12-15",
+        "changes": [
+          "Calendar mein tezi se navigate karein: mahine ke naam par tap karke koi bhi mahina ya saal chunein, ya month grid ko left/right swipe karein.",
+          "Calendar page se saare Islamic events ko naam, Hijri mahine ya Gregorian tareekh se khojein.",
+          "Kisi bhi event par tap karke uski poori detail dekhein, apne device calendar mein add karein (.ics), ya share karein.",
+          "Aane wale aur guzre hue events ab Hijri mahine ke hisaab se grouped hain, All / Monthly / Other filters ke saath."
+        ]
+      },
+      {
         "version": "5.18.0",
         "date": "2026-12-15",
         "changes": [

@@ -94,6 +94,8 @@ Surface today's Hijri date and the next event on the **home page** (or as a smal
 ### 11. Event tap → detail
 Tap a calendar event to see its full description, related duas/verses, and the surrounding holy days.
 
+✅ Shipped 5.19.0: tapping an event opens a detail sheet with the full description, Hijri/Gregorian dates, `.ics` export and share. Related duas/verses and surrounding holy days are still open.
+
 ### 12. Ramadan / month planner
 A dedicated view for Ramadan (or any month) listing each day's recommended dhikr/dua, driven by the existing month-start + event data.
 
@@ -106,11 +108,15 @@ A small tool to answer "what Gregorian date is 15 Shaban?" or "what Hijri date i
 ### 15. Event export / add to calendar
 Copy an event's date or download an `.ics` file to save it into the phone's native calendar app.
 
+✅ Shipped 5.19.0: each event's detail sheet downloads an all-day `.ics` (multi-day aware) and can share the event text.
+
 ### 16. Printable monthly view
 A clean, printable layout of a Hijri/Gregorian month (and its events) for sharing/printing in the community.
 
 ### 17. Search calendar events (app + admin)
 Find any calendar event by name, date, or Hijri month — from the **public app** and from the **admin panel**. With 2,350+ Blessed Days events in the calendar, scrolling to locate one is impractical.
+
+✅ App search shipped 5.19.0 (filters every mapped occurrence; selecting a result jumps to its month and day). The admin filter is still open.
 
 - **App:** a search box on the Calendar page that filters events across all Hijri months (not just the visible month) by label, description, or month name, and jumps to the match. Data already loads from `calendar.json` — no new content authoring.
 - **Admin:** a filter box over the Calendar editor's shared event rows (mirroring the admin panel's existing global-search pattern) so an Urs or special date is found instantly among the imported events.
