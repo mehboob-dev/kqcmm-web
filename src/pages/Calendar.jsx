@@ -1,7 +1,7 @@
 import SeoHead from '../components/SeoHead'
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { useLanguage } from '../context/LanguageContext'
-import { trackCalendarNav, trackCalendarToggle } from '../utils/analytics'
+import { trackCalendarNav, trackCalendarToggle, trackCalendarEvent } from '../utils/analytics'
 import { loadStrings } from '../config/strings'
 import { usePageContent } from '../config/content'
 import { routeForPage } from '../config/pageRoutes'
@@ -20,6 +20,7 @@ import {
   gregorianMonthOf,
   splitUpcomingPast,
   occurrenceDays,
+  addDays,
 } from '../utils/hijriCalendar'
 
 // App languages are en / hinglish / urdu; map them to Intl locales for date
@@ -87,6 +88,15 @@ function hijriViewFor(monthStarts, date) {
 // and the selected-day state.
 const dayOrdKey = (date) => formatISODate(date)
 
+// .ics export helpers (RFC 5545): all-day dates are YYYYMMDD, and text values
+// escape backslashes, semicolons, commas and newlines.
+const icsDate = ({ y, m, d }) => `${y}${String(m).padStart(2, '0')}${String(d).padStart(2, '0')}`
+const icsEscape = (s) => String(s || '')
+  .replace(/\\/g, '\\\\')
+  .replace(/;/g, '\\;')
+  .replace(/,/g, '\\,')
+  .replace(/\r?\n/g, '\\n')
+
 // A vertical column (Monthly / Other) that scrolls its list within a fixed
 // height — keeps the page compact no matter how many events exist.
 // Capped at 50 initially for past events to avoid mounting thousands of DOM elements.
@@ -144,6 +154,9 @@ export default function Calendar() {
   const [pickerYear, setPickerYear] = useState(null)
   // free-text filter over every mapped occurrence
   const [search, setSearch] = useState('')
+  // occurrence open in the detail sheet (null = closed) + share feedback
+  const [detail, setDetail] = useState(null)
+  const [shareStatus, setShareStatus] = useState('')
   // touch origin for horizontal swipe navigation on the day grid
   const touchStart = useRef(null)
 
@@ -311,6 +324,14 @@ export default function Calendar() {
     })
   }, [grid])
 
+  // Escape closes the event detail sheet.
+  useEffect(() => {
+    if (!detail) return
+    const onKey = (e) => { if (e.key === 'Escape') setDetail(null) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [detail])
+
   // Derived lists are memoized so re-renders that don't change the underlying
   // occurrences (e.g. opening a selected day) don't rescan all of them.
   const next = useMemo(() => nextOccurrence(occurrences, today), [occurrences, today])
@@ -431,6 +452,80 @@ export default function Calendar() {
     setSearch('')
     trackCalendarNav('search', occ.hijriYear, occ.hijriMonth)
   }
+
+  // Event detail sheet: open from any event card, export as .ics, or share.
+  const openDetail = (occ) => {
+    setShareStatus('')
+    setDetail(occ)
+    trackCalendarEvent('open', occ.id)
+  }
+  const closeDetail = () => { setDetail(null); setShareStatus('') }
+
+  const detailIcs = (occ) => {
+    if (!occ?.gregorianStart) return null
+    const loc = localizedEvent(eventById(occ.id), lang, monthNames)
+    const start = occ.gregorianStart
+    const endExclusive = addDays(occ.gregorianEnd || start, 1)
+    const days = occ.hijriDays || []
+    const hijriText = days.length > 1
+      ? `${days[0]}–${days[days.length - 1]} ${monthNames[occ.hijriMonth - 1] || ''} ${occ.hijriYear}`
+      : hijriLabel(occ.hijriYear, occ.hijriMonth, days[0] || 1, monthNames, lang)
+    const description = [loc.description, hijriText].filter(Boolean).join(' — ')
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
+    return [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//KQCMM//Islamic Calendar//EN',
+      'CALSCALE:GREGORIAN',
+      'BEGIN:VEVENT',
+      `UID:${occ.id}-${icsDate(start)}@kqcmm`,
+      `DTSTAMP:${stamp}`,
+      `DTSTART;VALUE=DATE:${icsDate(start)}`,
+      `DTEND;VALUE=DATE:${icsDate(endExclusive)}`,
+      `SUMMARY:${icsEscape(loc.label)}`,
+      `DESCRIPTION:${icsEscape(description)}`,
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].join('\r\n')
+  }
+
+  const downloadIcs = () => {
+    if (!detail) return
+    const ics = detailIcs(detail)
+    if (!ics) return
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `kqcmm-${detail.id}-${icsDate(detail.gregorianStart)}.ics`
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    URL.revokeObjectURL(url)
+    trackCalendarEvent('ics', detail.id)
+  }
+
+  const shareDetail = async () => {
+    if (!detail) return
+    const loc = localizedEvent(eventById(detail.id), lang, monthNames)
+    const days = detail.hijriDays || []
+    const hijriText = days.length > 1
+      ? `${days[0]}–${days[days.length - 1]} ${monthNames[detail.hijriMonth - 1] || ''} ${detail.hijriYear}`
+      : hijriLabel(detail.hijriYear, detail.hijriMonth, days[0] || 1, monthNames, lang)
+    const text = `${loc.label} · ${hijriText} · ${formatOccurrenceDate(detail, lang)}`
+    trackCalendarEvent('share', detail.id)
+    if (navigator.share) {
+      try { await navigator.share({ title: loc.label, text }) } catch { /* user cancelled */ }
+      return
+    }
+    try {
+      await navigator.clipboard.writeText(`${text}\n${window.location.href}`)
+      setShareStatus(cal.copied || 'Copied')
+      setTimeout(() => setShareStatus(''), 2500)
+    } catch {
+      setShareStatus(cal.shareUnavailable || 'Sharing not available')
+    }
+  }
   const pickerMonthNames = viewMode === 'gregorian' && pickerYear
     ? Array.from({ length: 12 }, (_, i) => gregorianMonthName(pickerYear, i + 1, lang))
     : monthNames
@@ -460,7 +555,12 @@ export default function Calendar() {
     const days = occ.hijriDays || []
     const dayBadge = days.length === 1 ? days[0] : `${days[0]}–${days[days.length - 1]}`
     return (
-      <div key={occ.id + '-' + occ.hijriYear + '-' + occ.hijriMonth + '-' + (occ.gregorianStart ? formatISODate(occ.gregorianStart) : '')} className={'cal-ev' + (past ? ' cal-ev-past' : '')}>
+      <button
+        key={occ.id + '-' + occ.hijriYear + '-' + occ.hijriMonth + '-' + (occ.gregorianStart ? formatISODate(occ.gregorianStart) : '')}
+        type="button"
+        className={'cal-ev' + (past ? ' cal-ev-past' : '')}
+        onClick={() => openDetail(occ)}
+      >
         <div className="cal-ev-date">
           <span className="cal-ev-day">{dayBadge}</span>
           <span className="cal-ev-mon">{monthNamesShort[occ.hijriMonth - 1] || occ.hijriMonth}</span>
@@ -470,7 +570,7 @@ export default function Calendar() {
           {loc.description && <div className="cal-ev-desc">{loc.description}</div>}
           <div className="cal-ev-greg">{formatOccurrenceDate(occ, lang)}</div>
         </div>
-      </div>
+      </button>
     )
   }
 
@@ -770,6 +870,45 @@ export default function Calendar() {
           )}
         </>
       )}
+
+      {/* EVENT DETAIL SHEET */}
+      {detail && (() => {
+        const loc = localizedEvent(eventById(detail.id), lang, monthNames)
+        const days = detail.hijriDays || []
+        const hijriText = days.length > 1
+          ? `${days[0]}–${days[days.length - 1]} ${monthNames[detail.hijriMonth - 1] || ''} ${detail.hijriYear}`
+          : hijriLabel(detail.hijriYear, detail.hijriMonth, days[0] || 1, monthNames, lang)
+        return (
+          <div className="cal-sheet-backdrop" onClick={closeDetail} role="presentation">
+            <div
+              className="cal-sheet"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="cal-sheet-title"
+              onClick={e => e.stopPropagation()}
+            >
+              <div className="cal-sheet-head">
+                <h3 id="cal-sheet-title" className="cal-sheet-title">{loc.label}</h3>
+                <button type="button" className="cal-selected-close" onClick={closeDetail} aria-label={cal.close || 'Close'} autoFocus>×</button>
+              </div>
+              <div className="cal-sheet-meta">
+                <span className="cal-sheet-chip">{hijriText}</span>
+                <span className="cal-sheet-chip">{formatOccurrenceDate(detail, lang)}</span>
+              </div>
+              {loc.description && <p className="cal-sheet-desc">{loc.description}</p>}
+              <div className="cal-sheet-actions">
+                <button type="button" className="cal-sheet-btn cal-sheet-btn-primary" onClick={downloadIcs}>
+                  {cal.addToCalendar || 'Add to calendar'}
+                </button>
+                <button type="button" className="cal-sheet-btn" onClick={shareDetail}>
+                  {cal.shareEvent || 'Share'}
+                </button>
+              </div>
+              {shareStatus && <div className="cal-sheet-status" role="status">{shareStatus}</div>}
+            </div>
+          </div>
+        )
+      })()}
     </div>
   )
 }

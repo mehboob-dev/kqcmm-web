@@ -94,6 +94,10 @@ export const trackCalendarNav = (direction, year, month) =>
 /** User toggled the Hijri/Gregorian display in the calendar. */
 export const trackCalendarToggle = (view) => trackEvent('calendar_toggle', { calendar_view: view })
 
+/** User acted on a calendar event (opened details, exported it, shared it). */
+export const trackCalendarEvent = (action, eventId) =>
+  trackEvent('calendar_event', { calendar_action: action, event_id: eventId })
+
 // --- Onboarding (walkthrough) -------------------------------------------------
 
 /** The first-run walkthrough started (automatic or replay). */

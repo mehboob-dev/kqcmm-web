@@ -1247,6 +1247,103 @@ strong { font-weight: 700; }
   color: var(--text);
 }
 
+/* Event detail sheet */
+.cal-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+}
+.cal-sheet {
+  width: 100%;
+  max-width: 34em;
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: 1em 1em 1.2em;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 1em 1em 0 0;
+  box-shadow: 0 -0.3em 1.5em rgba(0, 0, 0, 0.25);
+  animation: cal-sheet-in 0.18s ease-out;
+}
+@media (min-width: 641px) {
+  .cal-sheet-backdrop { align-items: center; padding: 1em; }
+  .cal-sheet { border-radius: 1em; }
+}
+@keyframes cal-sheet-in {
+  from { transform: translateY(1em); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cal-sheet { animation: none; }
+}
+.cal-sheet-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6em;
+  margin-bottom: 0.5em;
+}
+.cal-sheet-title {
+  flex: 1;
+  margin: 0;
+  font-size: 1.05em;
+  color: var(--text-heading);
+}
+.cal-sheet-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em;
+  margin-bottom: 0.7em;
+}
+.cal-sheet-chip {
+  padding: 0.25em 0.7em;
+  font-size: 0.75em;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border-radius: 1em;
+}
+.cal-sheet-desc {
+  margin: 0 0 0.9em;
+  font-size: 0.9em;
+  line-height: 1.55;
+  color: var(--text);
+}
+.cal-sheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+}
+.cal-sheet-btn {
+  flex: 1;
+  min-width: 8em;
+  padding: 0.65em 0.9em;
+  font: inherit;
+  font-size: 0.85em;
+  font-weight: 700;
+  color: var(--text-heading);
+  background: var(--bg-card-alt);
+  border: 1px solid var(--border);
+  border-radius: 0.7em;
+  cursor: pointer;
+}
+.cal-sheet-btn:hover { border-color: var(--accent); color: var(--accent); }
+.cal-sheet-btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.cal-sheet-btn-primary:hover { opacity: 0.9; color: #fff; }
+.cal-sheet-status {
+  margin-top: 0.6em;
+  font-size: 0.78em;
+  text-align: center;
+  color: var(--text-muted);
+}
+
 /* Events that can't be mapped to a Gregorian date yet */
 .cal-unavail {
   margin: 0.4em 0 1.2em;
@@ -1272,12 +1369,18 @@ strong { font-weight: 700; }
   display: flex;
   align-items: center;
   gap: 0.9em;
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  color: inherit;
   background: var(--bg-card);
   border-radius: 0.8em;
   padding: 0.8em 0.9em;
   border: 1px solid var(--border);
+  cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
+.cal-ev:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .cal-ev:active { transform: scale(0.99); }
 .cal-ev-date {
   display: flex;
