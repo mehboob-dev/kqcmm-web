@@ -154,7 +154,14 @@ export default function Calendar() {
   }, [lang])
 
   useEffect(() => {
-    const id = setInterval(() => setToday(todayLocal()), 60000)
+    // Only replace `today` when the civil date actually changed, so the
+    // minute tick doesn't re-render the page (and rebuild the grid) needlessly.
+    const id = setInterval(() => {
+      setToday(prev => {
+        const now = todayLocal()
+        return formatISODate(now) === formatISODate(prev) ? prev : now
+      })
+    }, 60000)
     return () => clearInterval(id)
   }, [])
 
@@ -195,7 +202,6 @@ export default function Calendar() {
 
   const todayStr = formatISODate(today)
   const todayEvents = useMemo(() => {
-    if (!occurrences) return []
     return occurrences.filter(o => o.available && o.gregorianStart &&
       occurrenceDays(o).some(d => formatISODate(d) === todayStr))
   }, [occurrences, todayStr])
@@ -205,7 +211,6 @@ export default function Calendar() {
   // deterministic order — an inconsistent comparator can reorder same-day events
   // on re-render, which remounts list rows and resets the scroll position.
   const available = useMemo(() => {
-    if (!occurrences) return []
     return occurrences
       .filter(o => o.available && o.gregorianStart)
       .sort((a, b) => {
@@ -220,7 +225,6 @@ export default function Calendar() {
   // occurrences are indexed under every day they cover, not just their start.
   const eventByOrd = useMemo(() => {
     const map = new Map()
-    if (!occurrences) return map
     occurrences.filter(o => o.available && o.gregorianStart).forEach(o => {
       for (const day of occurrenceDays(o)) {
         const k = dayOrdKey(day)
@@ -260,6 +264,11 @@ export default function Calendar() {
   }, [data])
   const eventById = (id) => eventMap.get(id)
 
+  // Derived lists are memoized so re-renders that don't change the underlying
+  // occurrences (e.g. opening a selected day) don't rescan all of them.
+  const next = useMemo(() => nextOccurrence(occurrences, today), [occurrences, today])
+  const { eventList, pastEvents } = useMemo(() => splitUpcomingPast(available, today), [available, today])
+
   if (loading) {
     return (
       <div className="content-page">
@@ -289,7 +298,6 @@ export default function Calendar() {
   const monthNames = data.monthNames || []
   const monthNamesShort = data.monthNamesShort || []
 
-  const next = nextOccurrence(occurrences, today)
   const cal = strings?.calendar || {}
   const selectedEvents = selectedDay ? (eventByOrd.get(selectedDay) || []) : []
   const selectedDate = selectedDay ? parseISODate(selectedDay) : null
@@ -303,8 +311,6 @@ export default function Calendar() {
     ? gregorianMonthOf(today)
     : hijriMonthOf(data.monthStarts, today)
   const isCurrentView = view && currentMonth && view.year === currentMonth.year && view.month === currentMonth.month
-
-  const { eventList, pastEvents } = splitUpcomingPast(available, today)
 
   // Split events by type: monthly (recurring every month) vs. other (one-off).
   const monthlyUpcoming = eventList.filter(isMonthly)
