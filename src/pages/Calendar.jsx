@@ -20,6 +20,7 @@ import {
   buildGregorianMonthGrid,
   gregorianMonthOf,
   splitUpcomingPast,
+  occurrenceDays,
 } from '../utils/hijriCalendar'
 
 // Weekday header labels (3 letters) — Sunday-first. Localized via toLocaleDateString
@@ -41,6 +42,14 @@ function formatDisplayDate({ y, m, d }) {
 function formatDayMonth({ y, m, d }) {
   const date = new Date(y, m - 1, d)
   return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+}
+
+// "Mon, July 5, 2026" for single-day occurrences, "start – end" for multi-day.
+function formatOccurrenceDate(occ) {
+  if (!occ?.gregorianStart) return ''
+  const start = formatDisplayDate(occ.gregorianStart)
+  if (!occ.gregorianEnd || formatISODate(occ.gregorianEnd) === formatISODate(occ.gregorianStart)) return start
+  return `${start} – ${formatDisplayDate(occ.gregorianEnd)}`
 }
 
 // Nearest configured Hijri month to a civil date: the containing month when
@@ -165,7 +174,8 @@ export default function Calendar() {
   const todayStr = formatISODate(today)
   const todayEvents = useMemo(() => {
     if (!occurrences) return []
-    return occurrences.filter(o => o.available && o.gregorianStart && formatISODate(o.gregorianStart) === todayStr)
+    return occurrences.filter(o => o.available && o.gregorianStart &&
+      occurrenceDays(o).some(d => formatISODate(d) === todayStr))
   }, [occurrences, todayStr])
 
   // Available occurrences sorted by start date (ascending). The comparator must
@@ -184,18 +194,21 @@ export default function Calendar() {
       })
   }, [occurrences])
 
-  // Map event ids -> Gregorian day ordinal for marking grid cells
+  // Map event ids -> Gregorian day ordinal for marking grid cells. Multi-day
+  // occurrences are indexed under every day they cover, not just their start.
   const dayOrdKey = ({ y, m, d }) => `${y}-${m}-${d}`
   const eventByOrd = useMemo(() => {
     const map = new Map()
     if (!occurrences) return map
     occurrences.filter(o => o.available && o.gregorianStart).forEach(o => {
-      const k = dayOrdKey(o.gregorianStart)
-      const existing = map.get(k)
-      if (existing) {
-        existing.push(o)
-      } else {
-        map.set(k, [o])
+      for (const day of occurrenceDays(o)) {
+        const k = dayOrdKey(day)
+        const existing = map.get(k)
+        if (existing) {
+          existing.push(o)
+        } else {
+          map.set(k, [o])
+        }
       }
     })
     return map
@@ -335,7 +348,7 @@ export default function Calendar() {
         <div className="cal-ev-body">
           <div className="cal-ev-title">{loc.label}</div>
           {loc.description && <div className="cal-ev-desc">{loc.description}</div>}
-          <div className="cal-ev-greg">{formatDisplayDate(occ.gregorianStart)}</div>
+          <div className="cal-ev-greg">{formatOccurrenceDate(occ)}</div>
         </div>
       </div>
     )
@@ -456,7 +469,7 @@ export default function Calendar() {
             <div className="cal-nextstrip-date">
               {hijriLabel(next.occurrence.hijriYear, next.occurrence.hijriMonth, next.occurrence.hijriDays[0], monthNames, lang)}
               <span className="cal-nextstrip-sep">·</span>
-              {formatDisplayDate(next.occurrence.gregorianStart)}
+              {formatOccurrenceDate(next.occurrence)}
             </div>
           </div>
           <div className="cal-nextstrip-count">

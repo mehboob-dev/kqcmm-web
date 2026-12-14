@@ -261,6 +261,7 @@ function mapFixedEventToMonth(ev, ms, nextMs) {
     ok: true,
     gregorianStart: dates[0],
     gregorianEnd: dates[dates.length - 1],
+    gregorianDays: dates,
     hijriDays: ev.hijriDays,
     hijriYear: ms.hijriYear,
     hijriMonth: ms.hijriMonth,
@@ -305,6 +306,7 @@ function mapGregorianRelativeEvent(ev, monthStarts) {
       ok: true,
       gregorianStart: gregorianDays[0],
       gregorianEnd: gregorianDays[gregorianDays.length - 1],
+      gregorianDays,
       hijriYear: cand.ms.hijriYear,
       hijriMonth: cand.ms.hijriMonth,
       hijriDays: ev.hijriDays,
@@ -366,7 +368,7 @@ export function enumerateOccurrences(cfg) {
       for (const { ms, nextMs } of candidates) {
         const r = mapFixedEventToMonth(ev, ms, nextMs)
         if (r.ok) {
-          out.push({ id: ev.id, rule: ev.rule, hijriYear: r.hijriYear, hijriMonth: r.hijriMonth, hijriDays: r.hijriDays, gregorianStart: r.gregorianStart, gregorianEnd: r.gregorianEnd, available: true })
+          out.push({ id: ev.id, rule: ev.rule, hijriYear: r.hijriYear, hijriMonth: r.hijriMonth, hijriDays: r.hijriDays, gregorianStart: r.gregorianStart, gregorianEnd: r.gregorianEnd, gregorianDays: r.gregorianDays, available: true })
         } else if (anchorDate(ms)) {
           // month start exists but event days don't fit / boundary missing
           out.push({ id: ev.id, rule: ev.rule, hijriYear: ms.hijriYear, hijriMonth: ms.hijriMonth, hijriDays: ev.hijriDays, available: false })
@@ -385,7 +387,7 @@ export function enumerateOccurrences(cfg) {
         if (ms.gregorianStart && (isMonthly || ms.hijriMonth === ev.hijriMonth)) {
           const r = mapFixedEventToMonth(ev, ms, null)
           if (r.ok) {
-            out.push({ id: ev.id, rule: ev.rule, hijriYear: r.hijriYear, hijriMonth: r.hijriMonth, hijriDays: r.hijriDays, gregorianStart: r.gregorianStart, gregorianEnd: r.gregorianEnd, available: true })
+            out.push({ id: ev.id, rule: ev.rule, hijriYear: r.hijriYear, hijriMonth: r.hijriMonth, hijriDays: r.hijriDays, gregorianStart: r.gregorianStart, gregorianEnd: r.gregorianEnd, gregorianDays: r.gregorianDays, available: true })
           } else {
             out.push({ id: ev.id, rule: ev.rule, hijriYear: ms.hijriYear, hijriMonth: ms.hijriMonth, hijriDays: ev.hijriDays, available: false })
           }
@@ -398,7 +400,7 @@ export function enumerateOccurrences(cfg) {
         out.push({ id: ev.id, rule: ev.rule, hijriDays: ev.hijriDays, gregorianMonth: ev.gregorianMonth, available: false })
       } else {
         for (const r of occs) {
-          out.push({ id: ev.id, rule: ev.rule, hijriYear: r.hijriYear, hijriMonth: r.hijriMonth, hijriDays: r.hijriDays, gregorianStart: r.gregorianStart, gregorianEnd: r.gregorianEnd, available: true })
+          out.push({ id: ev.id, rule: ev.rule, hijriYear: r.hijriYear, hijriMonth: r.hijriMonth, hijriDays: r.hijriDays, gregorianStart: r.gregorianStart, gregorianEnd: r.gregorianEnd, gregorianDays: r.gregorianDays, available: true })
         }
       }
     }
@@ -443,6 +445,12 @@ export function nextOccurrence(occurrences, today) {
   }
   if (!best) return null
   return { occurrence: best, daysUntil: bestOrd - tOrd }
+}
+
+/** Every Gregorian day an occurrence covers (falls back to its start date). */
+export function occurrenceDays(occ) {
+  if (Array.isArray(occ?.gregorianDays) && occ.gregorianDays.length) return occ.gregorianDays
+  return occ?.gregorianStart ? [occ.gregorianStart] : []
 }
 
 /**
@@ -556,7 +564,8 @@ export function gregorianMonthOf(date) {
  *
  * Occurrences mapped to TODAY are excluded from both lists — the calendar page
  * shows them in its dedicated "Today's Events" section, so they must not also
- * appear under "Upcoming Events".
+ * appear under "Upcoming Events". Multi-day occurrences count as "today" when
+ * any of their covered days is today, even if they started earlier.
  *
  * Input `available` should already be sorted ascending by gregorianStart.
  * Returns { eventList, pastEvents }. `eventList` is ascending (earliest future
@@ -578,6 +587,8 @@ export function splitUpcomingPast(available, today) {
     .reverse()
     .filter(o => {
       if (!(o.gregorianStart && formatISODate(o.gregorianStart) < todayStr)) return false
+      // A multi-day occurrence that covers today lives in Today's Events.
+      if (occurrenceDays(o).some(d => formatISODate(d) === todayStr)) return false
       const k = o.rule === 'hijri-monthly' ? `${o.id}#${o.hijriYear}-${o.hijriMonth}` : o.id
       if (seenPast.has(k)) return false
       seenPast.add(k)

@@ -245,6 +245,11 @@ if (decAvail[0]) {
   eq(formatISODate(decAvail[0].gregorianStart), '2026-12-07', 'Jumada II 15 = Dec 7')
   eq(formatISODate(decAvail[0].gregorianEnd), '2026-12-09', 'Jumada II 17 = Dec 9')
   eq(decAvail[0].hijriMonth, 6, 'matches Jumada al-Thani (month 6)')
+  eq(decAvail[0].gregorianDays.map(formatISODate).join(','), '2026-12-07,2026-12-08,2026-12-09',
+    'multi-day occurrence exposes every covered day')
+  const midSplit = splitUpcomingPast(decAvail, parseISODate('2026-12-08'))
+  eq(midSplit.pastEvents.length, 0, 'multi-day event covering today is not listed as past')
+  eq(midSplit.eventList.length, 0, 'multi-day event covering today is not listed as upcoming')
 }
 
 // Zero-match: hijriDays 28,29,30 in December — JumII day28=Dec20, day29=Dec21, day30=Dec22 all in Dec!
