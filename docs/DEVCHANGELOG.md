@@ -4,6 +4,32 @@
 
 Maintain both changelogs together when work lands. Latest version at the top.
 
+## 5.20.0 — 2026-12-15
+
+### User-facing
+- **Calendar loading & errors** — a loading placeholder while the calendar opens, and a proper error message with a "Try again" button if it fails.
+- **Both dates in the header** — the month subtitle always shows the matching Hijri/Gregorian range.
+- **Keyboard & screen-reader support** — the day grid is a real ARIA grid with arrow-key/Home/End navigation and month-change announcements.
+- **Mobile-friendly sections** — Past Events starts collapsed, tapping a day scrolls its events into view, and the next-event strip opens its event.
+- **Shareable days** — the selected day lives in the page URL (`?date=`) and Share includes that link.
+- **Narrow-phone density** — the grid fits better on very small screens.
+
+### Internal / docs
+- **`src/config/content/index.js`** — `usePageContent` now returns `retry` (an attempt counter that re-runs the load effect) and clears `error` on each attempt.
+- **`src/pages/Calendar.jsx`**
+  - Loading renders a shimmering skeleton card (nav/toggle/35 cells) with the loading text as an `sr-only` status; the error state renders an alert block + retry.
+  - The header subtitle computes the counterpart calendar span of the viewed month; the day grid fades in on month/view change (both reduced-motion aware).
+  - ARIA grid: `role="grid"` labelled with the month, week rows rendered as 7-column grids, `role="gridcell"` days, `aria-current="date"` for today, `aria-selected` + counted labels for event days, and an `aria-live` region for month changes.
+  - Roving tabindex with Arrow/Home/End navigation; the tab stop follows the grid (today or day 1) and the focused cell.
+  - Today's/Upcoming/Past are collapsible (`CollapsibleSection`, Past collapsed by default); the selected-day row scrolls into view (`block: "nearest"`, smooth unless reduced motion); the next-event strip is keyboard-activatable and opens the detail sheet.
+  - Event cards are a memoized `EventCard` fed by stable props (`openDetail` is a `useCallback` above the early return); search filtering runs on `useDeferredValue(search)`.
+  - Selected day is mirrored to `?date=YYYY-MM-DD` via `useSearchParams` (replace mode) and restored on load, opening the containing month in the active view mode; Share sends that URL.
+- **`src/styles.css`** — skeleton/error styles, flex-column week rows, agenda filter chips, collapsible headers, detail sheet, focus-visible ring group, `content-visibility` month groups, and the <=380px density pass.
+- **`src/config/strings/{en,hinglish}.json`** — new strings: retry, eventsLabel, allEvents, filterEvents, noFilteredEvents.
+- **Version bump** — `5.19.0` → `5.20.0`; public changelogs (en/hinglish), DEVCHANGELOG, `package.json` and the About version card synchronized.
+
+---
+
 ## 5.19.0 — 2026-12-15
 
 ### User-facing

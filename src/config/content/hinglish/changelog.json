@@ -3,6 +3,18 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.20.0",
+        "date": "2026-12-15",
+        "changes": [
+          "Calendar khulte waqt loading placeholder dikhata hai, aur load na hone par 'Dobara koshish karein' button.",
+          "Month header ab ek saath Hijri aur Gregorian range dikhata hai.",
+          "Keyboard aur screen-reader support: arrow keys se dinon ke beech jayein, aur mahina badalne par announcement hoti hai.",
+          "Guzre hue events ab default mein collapsed hain, aur kisi din par tap karne se uske events view mein aa jate hain.",
+          "Kisi khaas calendar din ko share ya bookmark karein — din page link ka hissa hai.",
+          "Calendar grid ab chhoti phones par behtar fit hota hai."
+        ]
+      },
+      {
         "version": "5.19.0",
         "date": "2026-12-15",
         "changes": [

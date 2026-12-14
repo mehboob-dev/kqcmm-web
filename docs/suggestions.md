@@ -151,6 +151,8 @@ Embed spiritual talks or kalam videos (YouTube / local).
 - Focus management for modals/drawers
 - High contrast mode
 
+🟡 Calendar portion shipped 5.20.0: ARIA grid semantics, roving tabindex with arrow-key navigation, focus-visible rings, live month announcements and reduced-motion-aware animations. The rest of the app still needs the audit.
+
 ---
 
 ## ✅ Done

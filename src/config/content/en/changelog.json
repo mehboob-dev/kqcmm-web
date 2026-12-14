@@ -3,6 +3,18 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.20.0",
+        "date": "2026-12-15",
+        "changes": [
+          "The calendar shows a loading placeholder while it opens, and a Try again button if it fails to load.",
+          "The month header now shows both the Hijri and Gregorian range at once.",
+          "Keyboard and screen-reader support: move across days with the arrow keys, and month changes are announced.",
+          "Past events are collapsed by default, and tapping a day scrolls its events into view.",
+          "Share or bookmark a specific calendar day — the day is part of the page link.",
+          "The calendar grid fits better on narrow phones."
+        ]
+      },
+      {
         "version": "5.19.0",
         "date": "2026-12-15",
         "changes": [
