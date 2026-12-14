@@ -359,19 +359,19 @@ Hijri Islamic calendar page — a full navigable calendar, not a static list.
 **File:** `src/pages/Calendar.jsx`
 
 ### Behaviour
-- **Month grid card:** a weekday-aligned grid of the current month with event dots on event days and today's cell highlighted. Each cell shows the primary day number plus a mapped sub-date (Hijri day + Gregorian date in Hijri view; Gregorian day + short Hijri month/day in Gregorian view). Event dots are capped at `GRID_MAX_DOTS = 3` per cell with a `+N` marker (busy days can hold ~27 events); the cell tooltip shows "N events".
-- **View toggle:** switch between **Hijri** and **Gregorian** month views. The choice is persisted to `localStorage['kqcmm_calendar_view']`.
-- **Month navigation:** prev/next arrows. In Hijri mode the range is bounded to the configured min/max months (buttons disabled at the limits); Gregorian mode is unbounded. A "Today" button returns to the current month.
+- **Month grid card:** a weekday-aligned grid of the current month with event dots on event days and today's cell highlighted. Each cell shows the primary day number plus a mapped sub-date (Hijri day + Gregorian date in Hijri view; Gregorian day + short Hijri month/day in Gregorian view). Event dots are capped at `GRID_MAX_DOTS = 3` per cell with a `+N` marker (busy days can hold ~27 events). Days with events are **interactive**: focusable buttons (Enter/Space) that expand that day's events below the grid (with a close control); the selection resets when the month or view mode changes. Every cell carries an `aria-label` with its full date (plus an events label when it has events), and the dot markers are `aria-hidden`.
+- **View toggle:** switch between **Hijri** and **Gregorian** month views. The choice is persisted to `localStorage['kqcmm_calendar_view']` (guarded against blocked storage). Both buttons expose `aria-pressed`.
+- **Month navigation:** prev/next arrows. In Hijri mode the range is bounded to the configured min/max months; in Gregorian mode it is bounded to the Gregorian months that can contain configured Hijri data. Buttons are disabled at the limits. A "Today" button returns to the current month. Opening the page (or switching modes) lands on the nearest configured month to today.
 - **Today's Events section:** when events are mapped to today, lists **all** of them split into **Monthly | Other** columns (same layout as Upcoming/Past). When no events fall on today, shows the **next-event countdown strip** instead (earliest upcoming event with Hijri + Gregorian date and a countdown pill, 0 = today); if nothing is scheduled at all, shows the empty state.
 - **Event lists:** both **Upcoming** (earliest future occurrence per event, ascending) and **Past** (latest past occurrence per event, **descending — newest first**, dimmed) are always visible, stacked. Each is laid out as **two side-by-side columns — Monthly (recurring every month) and Other (one-off)** — and each column **scrolls internally** within a fixed height so the page never grows endlessly. On narrow/mobile screens (<640px) the two columns stack to one. An event only appears when its **own** Hijri month's start is set.
-- **No "Not yet configured" section** — the chips list of unplaceable events was removed; unplaceable events are simply not shown.
+- **"Not yet configured" section** — occurrences that can't be mapped to a date (day 30 of a proven 29-day month, or a month whose start isn't set) are collected once (deduped by event + Hijri month) into a collapsed details block under the grid with the moon-sighting hint, so unplaceable events are explainable instead of invisible.
 
 ### Data & logic
 - Reads the language-split calendar data from `src/config/content/{lang}/calendar.json` (schema v1) via `usePageContent`; `en/calendar.json` is the source of truth for `monthStarts` and carries a `translations` map on each event.
 - Uses `src/utils/hijriCalendar.js` for all conversion/mapping.
 - 3-letter Hijri month abbreviations come from `monthNamesShort` in the calendar file.
 - UI labels from `strings.calendar` in `src/config/strings/*.json`.
-- **Derived data is memoized** (`occurrences`, `todayEvents`, sorted `available`, the `eventByOrd` day→occurrences index, and the `grid`) with `useMemo`. The grid memo maps each cell to a **fresh** object carrying its `events` (it never mutates the `buildMonthGrid` return), and the sort comparator returns `0` for equal dates (tie-breaking by `id`). This keeps list identities/order stable across the 60s today-tick re-render — an unstable comparator reordered same-day events and snapped the scroll containers back to top mid-scroll.
+- **Derived data is memoized** (`occurrences`, `todayEvents`, sorted `available`, the `eventByOrd` day→occurrences index, the `grid`, `nextOccurrence`, `splitUpcomingPast`, and the unavailable-event list) with `useMemo` (hooks stay above the loading early-return). The grid memo maps each cell to a **fresh** object carrying its `events` (it never mutates the `buildMonthGrid` return), and the sort comparator returns `0` for equal dates (tie-breaking by `id`). This keeps list identities/order stable across re-renders. The 60s clock tick keeps the previous `today` object unless the civil date actually changed, so the page doesn't re-render every minute.
 
 ---
 
@@ -511,14 +511,15 @@ settings(301), below splash/PWA toasts(9999).
 | `todayLocal`, `dayOrdinal`, `ordinalToDate`, `daysBetween`, `addDays`, `compareDates` | DST-safe day arithmetic via UTC ordinals |
 | `validateCalendarConfig` | Validates month starts (ordering, 29–30 day lengths, duplicate slots) and event rules |
 | `gregorianToHijri`, `todayHijri` | Convert a civil date to Hijri; needs only the containing month's start (day capped at 30) |
-| `enumerateOccurrences` | All event occurrences across the covered window (available + unavailable records). Pre-indexes `monthStarts` by Hijri month (`startsByMonth`) so `hijri-fixed` events look up only their own month's slots instead of scanning all slots; `hijri-monthly` still walks every slot |
-| `localizedEvent`, `hijriLabel` | Label resolution (language override → default → id) and `"10 Muharram 1448"` formatting |
+| `enumerateOccurrences` | All event occurrences across the covered window (available + unavailable records). Available records carry `gregorianDays` (every covered civil date) alongside start/end. Pre-indexes `monthStarts` by Hijri month (`startsByMonth`) so `hijri-fixed` events look up only their own month's slots instead of scanning all slots; `hijri-monthly` still walks every slot |
+| `localizedEvent`, `hijriLabel` | Label resolution (language override → default → id) and `"10 Muharram 1448"` formatting (Urdu suffix for `urdu`/`ur`/`ar`) |
 | `nextOccurrence` | Earliest occurrence at/after a date + days-until |
+| `occurrenceDays` | Every Gregorian day an occurrence covers (falls back to its start date) |
 | `buildMonthGrid` | Weekday-aligned Hijri month grid for a target `{year, month}` (cells carry Hijri day, Gregorian date, today flag) |
 | `buildGregorianMonthGrid` | Gregorian month grid with each cell's mapped Hijri day/month (null when unconfigured) |
 | `hijriMonthOf` | The Hijri `{year, month}` containing a civil date |
 | `gregorianMonthOf` | The Gregorian `{year, month}` containing a civil date |
-| `splitUpcomingPast` | Splits occurrences into upcoming (ascending) and past (**descending**, newest-first) with the right dedup: fixed events by id, monthly events per `id#year-month` in the past list |
+| `splitUpcomingPast` | Splits occurrences into upcoming (ascending) and past (**descending**, newest-first) with the right dedup: fixed events by id, monthly events per `id#year-month` in the past list. A multi-day occurrence covering today is excluded from both lists (it belongs to Today's Events) |
 
 ### Boundary rules (important)
 - **Today's date** needs only the current month's start. `start + (day−1)`, day capped at 30.
