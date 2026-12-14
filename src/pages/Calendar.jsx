@@ -14,7 +14,6 @@ import {
   hijriLabel,
   formatISODate,
   parseISODate,
-  dayOrdinal,
   buildMonthGrid,
   hijriMonthOf,
   buildGregorianMonthGrid,
@@ -79,17 +78,6 @@ function hijriViewFor(monthStarts, date) {
   if (cur) return cur
   const last = configured[configured.length - 1]
   return { year: last.hijriYear, month: last.hijriMonth }
-}
-
-// First/last day (ordinals) covered by the configured month starts. Used to
-// bound Gregorian navigation to months that can actually contain Hijri data.
-function configuredSpan(monthStarts) {
-  const configured = (monthStarts || []).filter(ms => ms.gregorianStart)
-  if (!configured.length) return null
-  const first = parseISODate(configured[0].gregorianStart)
-  const last = parseISODate(configured[configured.length - 1].gregorianStart)
-  if (!first || !last) return null
-  return { first: dayOrdinal(first), last: dayOrdinal(last) }
 }
 
 // Grid-cell lookup key: an ISO date ("YYYY-MM-DD") shared by the event index
@@ -335,18 +323,9 @@ export default function Calendar() {
   // lexicographically), which disabled backward navigation past month 12 of
   // 1447 — making the first configured month unreachable in the Hijri grid.
   const keyOf = (m) => m ? m.year * 100 + m.month : 0
-  // Hijri mode: bound nav to configured min/max. Gregorian mode: bound to the
-  // Gregorian months that can contain configured Hijri data (the last Hijri
-  // month may extend up to 30 days past its start).
-  const span = configuredSpan(data.monthStarts)
-  const viewStartOrd = view ? dayOrdinal({ y: view.year, m: view.month, d: 1 }) : 0
-  const viewEndOrd = view ? dayOrdinal({ y: view.year, m: view.month + 1, d: 1 }) - 1 : 0
-  const canPrev = viewMode === 'gregorian'
-    ? !!(view && span && viewEndOrd >= span.first)
-    : !!(minMonth && view && keyOf(view) > keyOf(minMonth))
-  const canNext = viewMode === 'gregorian'
-    ? !!(view && span && viewStartOrd <= span.last + 29)
-    : !!(maxMonth && view && keyOf(view) < keyOf(maxMonth))
+  // Hijri mode: bound nav to configured min/max. Gregorian mode: unbounded.
+  const canPrev = viewMode === 'gregorian' ? !!view : !!(minMonth && view && keyOf(view) > keyOf(minMonth))
+  const canNext = viewMode === 'gregorian' ? !!view : !!(maxMonth && view && keyOf(view) < keyOf(maxMonth))
 
   const shiftMonth = (prev, delta) => {
     if (!prev) return prev

@@ -14,7 +14,6 @@ Maintain both changelogs together when work lands. Latest version at the top.
   - Consume `usePageContent`'s `error` and render a localized message instead of an endless loading state; default `content`/`title` when a language block is missing.
   - Guard the persisted `kqcmm_calendar_view` read/write against blocked `localStorage`.
   - Initialize the viewed month as soon as content loads (nearest configured month via `hijriViewFor`) and only render the grid empty state / Today bar once a view exists, removing the one-frame flash.
-  - Bound Gregorian navigation (`configuredSpan`) to the months that can contain configured Hijri data.
   - `goPrev`/`goNext` compute the target from `view` in the handler instead of mutating analytics inside a `setView` updater (StrictMode double-invoked it).
   - Days with events are `role="button"` cells (Enter/Space) that select a day; selection resets on month/view-mode change. Day cells carry `aria-label`s, dots are `aria-hidden`, and the Hijri/Gregorian toggles expose `aria-pressed`.
   - Weekday headers and the Gregorian month title come from `Intl` using a language→locale map (`en`/`hinglish`→`en-IN`/`urdu`→`ur`); event dates use the same locale instead of the browser default.
