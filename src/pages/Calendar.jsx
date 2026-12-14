@@ -308,20 +308,18 @@ export default function Calendar() {
     if (delta === 1 && prev.month === 12) return { year: prev.year + 1, month: 1 }
     return { ...prev, month: prev.month + delta }
   }
-  const goPrev = () => setView(prev => {
-    const next = shiftMonth(prev, -1)
-    // bound to configured min in Hijri mode
-    if (viewMode === 'hijri' && minMonth && keyOf(next) < keyOf(minMonth)) return prev
-    trackCalendarNav('prev', next.year, next.month)
-    return next
-  })
-  const goNext = () => setView(prev => {
-    const next = shiftMonth(prev, 1)
-    // bound to configured max in Hijri mode
-    if (viewMode === 'hijri' && maxMonth && keyOf(next) > keyOf(maxMonth)) return prev
-    trackCalendarNav('next', next.year, next.month)
-    return next
-  })
+  const goPrev = () => {
+    if (!view || !canPrev) return
+    const target = shiftMonth(view, -1)
+    trackCalendarNav('prev', target.year, target.month)
+    setView(target)
+  }
+  const goNext = () => {
+    if (!view || !canNext) return
+    const target = shiftMonth(view, 1)
+    trackCalendarNav('next', target.year, target.month)
+    setView(target)
+  }
   const goToday = () => { if (currentMonth) { trackCalendarNav('today', currentMonth.year, currentMonth.month); setView(currentMonth) } }
 
   const renderEventCard = (occ, past) => {
