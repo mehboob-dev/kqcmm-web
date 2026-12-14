@@ -202,6 +202,9 @@ export default function Calendar() {
   const [shareStatus, setShareStatus] = useState('')
   // touch origin for horizontal swipe navigation on the day grid
   const touchStart = useRef(null)
+  // roving tabindex: index (into grid.cells) of the single focusable day
+  const [focusIdx, setFocusIdx] = useState(0)
+  const dayRefs = useRef([])
 
   useEffect(() => {
     let active = true
@@ -310,6 +313,19 @@ export default function Calendar() {
     return g
   }, [view, viewMode, data, today, eventByOrd])
 
+  // Week rows (7 slots each, leading blanks included) carrying the cell index
+  // so the grid can expose proper row/gridcell roles and arrow-key navigation.
+  const gridWeeks = useMemo(() => {
+    if (!grid.hasData) return []
+    const slots = []
+    for (let i = 0; i < grid.firstWeekday; i++) slots.push(null)
+    grid.cells.forEach((cell, idx) => slots.push({ cell, idx }))
+    while (slots.length % 7) slots.push(null)
+    const weeks = []
+    for (let i = 0; i < slots.length; i += 7) weeks.push(slots.slice(i, i + 7))
+    return weeks
+  }, [grid])
+
   const eventMap = useMemo(() => {
     const map = new Map()
     if (!data?.events) return map
@@ -375,6 +391,13 @@ export default function Calendar() {
     return () => window.removeEventListener('keydown', onKey)
   }, [detail])
 
+  // The roving tab stop follows the grid: today's cell when visible, else day 1.
+  useEffect(() => {
+    if (!grid.hasData) return
+    const todayIdx = grid.cells.findIndex(c => c.isToday)
+    setFocusIdx(todayIdx >= 0 ? todayIdx : 0)
+  }, [grid])
+
   // Derived lists are memoized so re-renders that don't change the underlying
   // occurrences (e.g. opening a selected day) don't rescan all of them.
   const next = useMemo(() => nextOccurrence(occurrences, today), [occurrences, today])
@@ -427,6 +450,11 @@ export default function Calendar() {
 
   // Subtitle under the month title: the same month span in the other calendar,
   // so both dates are always visible at a glance (no empty subtitle).
+  const gridTitle = grid.hasData
+    ? (viewMode === 'gregorian'
+        ? `${gregorianMonthName(grid.year, grid.month, lang)} ${grid.year}`
+        : `${monthNames[grid.month - 1] || grid.month} ${grid.year}`)
+    : ''
   let gridSub = ''
   if (grid.hasData) {
     if (viewMode === 'gregorian') {
@@ -623,6 +651,76 @@ export default function Calendar() {
     else goPrev()
   }
 
+  // Roving-tabindex keyboard support for the day grid: arrows/Home/End move
+  // between days, Enter/Space toggles the selected day's event list.
+  const onDayKeyDown = (e, idx, hasEvents, toggleDay) => {
+    let target = null
+    if (e.key === 'ArrowRight') target = idx + 1
+    else if (e.key === 'ArrowLeft') target = idx - 1
+    else if (e.key === 'ArrowDown') target = idx + 7
+    else if (e.key === 'ArrowUp') target = idx - 7
+    else if (e.key === 'Home') target = 0
+    else if (e.key === 'End') target = grid.cells.length - 1
+    else if (e.key === 'Enter' || e.key === ' ') {
+      if (hasEvents) { e.preventDefault(); toggleDay() }
+      return
+    }
+    if (target == null) return
+    e.preventDefault()
+    const clamped = Math.max(0, Math.min(grid.cells.length - 1, target))
+    setFocusIdx(clamped)
+    dayRefs.current[clamped]?.focus()
+  }
+
+  const renderDay = (cell, idx) => {
+    const iso = dayOrdKey(cell.gregorian)
+    const hasEvents = cell.events.length > 0
+    const isSelected = selectedDay === iso
+    const dateLabel = formatDisplayDate(cell.gregorian, lang)
+    const toggleDay = () => setSelectedDay(isSelected ? null : iso)
+    const eventCountLabel = hasEvents
+      ? `, ${cell.events.length} ${cell.events.length === 1 ? (cal.eventLabel || 'Event') : (cal.eventsLabel || 'Events')}`
+      : ''
+    return (
+      <div
+        key={iso}
+        ref={el => { dayRefs.current[idx] = el }}
+        className={'cal-grid-day' + (cell.isToday ? ' is-today' : '') + (hasEvents ? ' has-event' : '') + (isSelected ? ' is-selected' : '') + (viewMode === 'gregorian' && cell.hijriDay === null ? ' no-hijri' : '')}
+        title={hasEvents ? `${cell.events.length} ${cal.eventLabel || 'Event'}` : ''}
+        role="gridcell"
+        aria-current={cell.isToday ? 'date' : undefined}
+        aria-selected={hasEvents ? isSelected : undefined}
+        tabIndex={idx === focusIdx ? 0 : -1}
+        aria-label={dateLabel + eventCountLabel}
+        onClick={hasEvents ? toggleDay : undefined}
+        onFocus={() => setFocusIdx(idx)}
+        onKeyDown={e => onDayKeyDown(e, idx, hasEvents, toggleDay)}
+      >
+        {viewMode === 'gregorian' ? (
+          <>
+            <span className="cal-grid-daynum">{cell.day}</span>
+            <span className="cal-grid-greg">{cell.hijriDay != null ? `${cell.hijriDay} ${monthNamesShort[cell.hijriMonth - 1] || ''}` : ''}</span>
+          </>
+        ) : (
+          <>
+            <span className="cal-grid-daynum">{cell.hijriDay}</span>
+            <span className="cal-grid-greg">{formatDayMonth(cell.gregorian, lang)}</span>
+          </>
+        )}
+        {hasEvents && (
+          <span className="cal-grid-dots" aria-hidden="true">
+            {Array.from({ length: Math.min(cell.events.length, GRID_MAX_DOTS) }).map((_, i) =>
+              <span key={i} className="cal-grid-dot" />
+            )}
+            {cell.events.length > GRID_MAX_DOTS && (
+              <span className="cal-grid-more">+{cell.events.length - GRID_MAX_DOTS}</span>
+            )}
+          </span>
+        )}
+      </div>
+    )
+  }
+
   const renderEventCard = (occ, past) => {
     const e = eventById(occ.id)
     const loc = localizedEvent(e, lang, monthNames)
@@ -666,17 +764,16 @@ export default function Calendar() {
             aria-expanded={pickerOpen}
           >
             <span className="cal-grid-month">
-              {grid.hasData
-                ? (viewMode === 'gregorian'
-                    ? `${gregorianMonthName(grid.year, grid.month, lang)} ${grid.year}`
-                    : `${monthNames[grid.month - 1] || grid.month} ${grid.year}`)
-                : ''}
+              {gridTitle}
               <span className={'cal-grid-title-caret' + (pickerOpen ? ' is-open' : '')} aria-hidden="true">▾</span>
             </span>
             <span className="cal-grid-sub">{gridSub}</span>
           </button>
           <button className="cal-nav-btn" onClick={goNext} disabled={!canNext} aria-label={cal.nextMonth || 'Next month'}>›</button>
         </div>
+
+        {/* Month changes are announced to screen readers */}
+        <div className="sr-only" aria-live="polite">{gridTitle}</div>
 
         {/* Month/year picker */}
         {pickerOpen && view && (
@@ -779,52 +876,21 @@ export default function Calendar() {
             <div className="cal-grid-weekdays">
               {weekdayLabels(lang).map((w, i) => <div key={i} className="cal-grid-wd">{w}</div>)}
             </div>
-            <div key={`${viewMode}-${grid.year}-${grid.month}`} className="cal-grid-days" onTouchStart={onGridTouchStart} onTouchEnd={onGridTouchEnd}>
-              {Array.from({ length: grid.firstWeekday }).map((_, i) => <div key={'b' + i} className="cal-grid-day cal-grid-blank" />)}
-              {grid.cells.map(cell => {
-                const iso = dayOrdKey(cell.gregorian)
-                const hasEvents = cell.events.length > 0
-                const isSelected = selectedDay === iso
-                const dateLabel = formatDisplayDate(cell.gregorian, lang)
-                const toggleDay = () => setSelectedDay(isSelected ? null : iso)
-                return (
-                  <div
-                    key={viewMode === 'gregorian' ? cell.day : cell.hijriDay}
-                    className={'cal-grid-day' + (cell.isToday ? ' is-today' : '') + (hasEvents ? ' has-event' : '') + (isSelected ? ' is-selected' : '') + (viewMode === 'gregorian' && cell.hijriDay === null ? ' no-hijri' : '')}
-                    title={hasEvents ? `${cell.events.length} ${cal.eventLabel || 'Event'}` : ''}
-                    role={hasEvents ? 'button' : undefined}
-                    tabIndex={hasEvents ? 0 : undefined}
-                    aria-pressed={hasEvents ? isSelected : undefined}
-                    aria-label={hasEvents ? (cal.eventsOn || 'Events on {date}').replace('{date}', dateLabel) : dateLabel}
-                    onClick={hasEvents ? toggleDay : undefined}
-                    onKeyDown={hasEvents ? (e) => {
-                      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleDay() }
-                    } : undefined}
-                  >
-                    {viewMode === 'gregorian' ? (
-                      <>
-                        <span className="cal-grid-daynum">{cell.day}</span>
-                        <span className="cal-grid-greg">{cell.hijriDay != null ? `${cell.hijriDay} ${monthNamesShort[cell.hijriMonth - 1] || ''}` : ''}</span>
-                      </>
-                    ) : (
-                      <>
-                        <span className="cal-grid-daynum">{cell.hijriDay}</span>
-                        <span className="cal-grid-greg">{formatDayMonth(cell.gregorian, lang)}</span>
-                      </>
-                    )}
-                    {hasEvents && (
-                      <span className="cal-grid-dots" aria-hidden="true">
-                        {Array.from({ length: Math.min(cell.events.length, GRID_MAX_DOTS) }).map((_, i) =>
-                          <span key={i} className="cal-grid-dot" />
-                        )}
-                        {cell.events.length > GRID_MAX_DOTS && (
-                          <span className="cal-grid-more">+{cell.events.length - GRID_MAX_DOTS}</span>
-                        )}
-                      </span>
-                    )}
-                  </div>
-                )
-              })}
+            <div
+              key={`${viewMode}-${grid.year}-${grid.month}`}
+              className="cal-grid-days"
+              role="grid"
+              aria-label={gridTitle}
+              onTouchStart={onGridTouchStart}
+              onTouchEnd={onGridTouchEnd}
+            >
+              {gridWeeks.map((week, wi) => (
+                <div key={wi} className="cal-grid-week" role="row">
+                  {week.map((slot, si) => slot
+                    ? renderDay(slot.cell, slot.idx)
+                    : <div key={'b' + si} className="cal-grid-day cal-grid-blank" aria-hidden="true" />)}
+                </div>
+              ))}
             </div>
             <div className="cal-grid-legend">
               <span className="cal-legend-item"><span className="cal-legend-dot cal-legend-dot-today" /> {cal.todayLabel || 'Today'}</span>

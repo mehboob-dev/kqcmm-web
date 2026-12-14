@@ -56,6 +56,7 @@
     "loadError": "Calendar load nahi ho paya. Thodi der baad koshish karein.",
     "retry": "Dobara koshish karein",
     "eventLabel": "Event",
+    "eventsLabel": "Events",
     "prevMonth": "Pichla mahina",
     "nextMonth": "Agla mahina",
     "prevYear": "Pichla saal",

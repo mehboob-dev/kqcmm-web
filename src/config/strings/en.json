@@ -56,6 +56,7 @@
     "loadError": "Unable to load the calendar. Please try again later.",
     "retry": "Try again",
     "eventLabel": "Event",
+    "eventsLabel": "Events",
     "prevMonth": "Previous month",
     "nextMonth": "Next month",
     "prevYear": "Previous year",
