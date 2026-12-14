@@ -76,14 +76,18 @@ function EventColumn({ title, count, items, past, renderEventCard, moreLabel }) 
 
 export default function Calendar() {
   const { lang } = useLanguage()
-  const { data, loading } = usePageContent(lang, 'calendar')
+  const { data, loading, error } = usePageContent(lang, 'calendar')
   const [strings, setStrings] = useState(null)
   const [today, setToday] = useState(() => todayLocal())
   // view mode: 'hijri' (Hijri month grid) or 'gregorian' (Gregorian month grid)
   // Persisted like app settings so the choice survives reloads.
   const [viewMode, setViewMode] = useState(() => {
-    const saved = localStorage.getItem('kqcmm_calendar_view')
-    return saved === 'gregorian' ? 'gregorian' : 'hijri'
+    try {
+      const saved = localStorage.getItem('kqcmm_calendar_view')
+      return saved === 'gregorian' ? 'gregorian' : 'hijri'
+    } catch {
+      return 'hijri'
+    }
   })
   // viewed month { year, month } — init to the month containing today
   const [view, setView] = useState(null)
@@ -117,7 +121,7 @@ export default function Calendar() {
     if (!data) return
     if (mode === viewMode) return
     setViewMode(mode)
-    localStorage.setItem('kqcmm_calendar_view', mode)
+    try { localStorage.setItem('kqcmm_calendar_view', mode) } catch { /* storage blocked — keep in-memory */ }
     trackCalendarToggle(mode)
     if (mode === 'gregorian') setView(gregorianMonthOf(todayLocal()))
     else {
@@ -201,7 +205,7 @@ export default function Calendar() {
   }, [data])
   const eventById = (id) => eventMap.get(id)
 
-  if (loading || !data) {
+  if (loading) {
     return (
       <div className="content-page">
         <p style={{ color: 'var(--text-muted)', textAlign: 'center', padding: 40 }}>
@@ -211,8 +215,20 @@ export default function Calendar() {
     )
   }
 
-  const content = data[lang] || data.en
-  const title = content.title
+  // Content failed to load (or resolved empty): show a message instead of
+  // spinning forever on the loading state.
+  if (error || !data) {
+    return (
+      <div className="content-page">
+        <p style={{ color: 'var(--text-muted)', textAlign: 'center', padding: 40 }}>
+          {strings?.calendar?.loadError || 'Unable to load the calendar. Please try again later.'}
+        </p>
+      </div>
+    )
+  }
+
+  const content = data[lang] || data.en || {}
+  const title = content.title || ''
 
   const todayH = todayHijri(data.monthStarts)
   const monthNames = data.monthNames || []
