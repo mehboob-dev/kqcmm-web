@@ -193,7 +193,6 @@ function unavailable() {
  */
 export function gregorianToHijri(date, monthStarts) {
   const ord = dayOrdinal(date)
-  const idx = monthIndex(monthStarts)
   let anchor = null
   let anchorOrd = -Infinity
 
@@ -276,7 +275,6 @@ function mapFixedEventToMonth(ev, ms, nextMs) {
  */
 function mapGregorianRelativeEvent(ev, monthStarts) {
   const results = []
-  const idx = monthIndex(monthStarts)
   // Candidate months = every month with both anchors set
   const candidates = []
   for (let i = 0; i < monthStarts.length - 1; i++) {

@@ -150,7 +150,11 @@ export default function Calendar() {
   const [selectedDay, setSelectedDay] = useState(null)
 
   useEffect(() => {
-    loadStrings(lang).then(setStrings)
+    let active = true
+    loadStrings(lang)
+      .then(s => { if (active) setStrings(s) })
+      .catch(() => { if (active) setStrings(null) })
+    return () => { active = false }
   }, [lang])
 
   useEffect(() => {
@@ -382,9 +386,10 @@ export default function Calendar() {
   const renderEventCard = (occ, past) => {
     const e = eventById(occ.id)
     const loc = localizedEvent(e, lang, monthNames)
-    const dayBadge = occ.hijriDays.length === 1 ? occ.hijriDays[0] : `${occ.hijriDays[0]}–${occ.hijriDays[occ.hijriDays.length - 1]}`
+    const days = occ.hijriDays || []
+    const dayBadge = days.length === 1 ? days[0] : `${days[0]}–${days[days.length - 1]}`
     return (
-      <div key={occ.id + '-' + occ.hijriYear + '-' + occ.hijriMonth} className={'cal-ev' + (past ? ' cal-ev-past' : '')}>
+      <div key={occ.id + '-' + occ.hijriYear + '-' + occ.hijriMonth + '-' + (occ.gregorianStart ? formatISODate(occ.gregorianStart) : '')} className={'cal-ev' + (past ? ' cal-ev-past' : '')}>
         <div className="cal-ev-date">
           <span className="cal-ev-day">{dayBadge}</span>
           <span className="cal-ev-mon">{monthNamesShort[occ.hijriMonth - 1] || occ.hijriMonth}</span>
