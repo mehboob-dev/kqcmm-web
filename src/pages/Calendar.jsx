@@ -1,5 +1,5 @@
 import SeoHead from '../components/SeoHead'
-import { useState, useEffect, useMemo, useRef } from 'react'
+import { useState, useEffect, useMemo, useRef, useCallback, useDeferredValue, memo } from 'react'
 import { useLanguage } from '../context/LanguageContext'
 import { trackCalendarNav, trackCalendarToggle, trackCalendarEvent } from '../utils/analytics'
 import { loadStrings } from '../config/strings'
@@ -96,6 +96,32 @@ const icsEscape = (s) => String(s || '')
   .replace(/,/g, '\\,')
   .replace(/\r?\n/g, '\\n')
 
+// Event card, memoized: the occurrence objects come from memoized lists and the
+// callbacks/arrays passed in are stable, so opening the detail sheet (or any
+// other page re-render) does not re-render every card in a long agenda.
+const EventCard = memo(function EventCard({ occ, past, event, lang, monthNames, monthNamesShort, onOpen }) {
+  const loc = localizedEvent(event, lang, monthNames)
+  const days = occ.hijriDays || []
+  const dayBadge = days.length === 1 ? days[0] : `${days[0]}–${days[days.length - 1]}`
+  return (
+    <button
+      type="button"
+      className={'cal-ev' + (past ? ' cal-ev-past' : '')}
+      onClick={() => onOpen(occ)}
+    >
+      <div className="cal-ev-date">
+        <span className="cal-ev-day">{dayBadge}</span>
+        <span className="cal-ev-mon">{monthNamesShort[occ.hijriMonth - 1] || occ.hijriMonth}</span>
+      </div>
+      <div className="cal-ev-body">
+        <div className="cal-ev-title">{loc.label}</div>
+        {loc.description && <div className="cal-ev-desc">{loc.description}</div>}
+        <div className="cal-ev-greg">{formatOccurrenceDate(occ, lang)}</div>
+      </div>
+    </button>
+  )
+})
+
 // Month-grouped event agenda (Upcoming / Past / Today). Replaces the old
 // side-by-side columns: one vertical list with a Hijri month header per group,
 // optional Monthly/Other filter chips, and a cap for the long past list.
@@ -148,7 +174,9 @@ function EventAgenda({ items, past, renderEventCard, moreLabel, cal, monthNames,
         </div>
       )}
       {filtered.length === 0 ? (
-        <div className="cal-agenda-empty">—</div>
+        <div className="cal-agenda-empty">
+          {items.length ? (cal.noFilteredEvents || 'No events in this filter') : '—'}
+        </div>
       ) : (
         <div className="cal-agenda">
           {groups.map(group => (
@@ -376,7 +404,9 @@ export default function Calendar() {
     })
   }, [available, eventMap, data, lang])
 
-  const searchQuery = search.trim().toLowerCase()
+  // Defer the filter so typing stays responsive with a large occurrence index.
+  const deferredSearch = useDeferredValue(search)
+  const searchQuery = deferredSearch.trim().toLowerCase()
   // Upcoming matches first (soonest first), then past ones (newest first), so
   // a monthly event's next occurrence leads instead of its oldest one.
   const searchMatches = useMemo(() => {
@@ -393,6 +423,14 @@ export default function Calendar() {
     past.sort((a, b) => (a.iso > b.iso ? -1 : a.iso < b.iso ? 1 : 0))
     return [...upcoming, ...past]
   }, [searchIndex, searchQuery, today])
+
+  // Stable callback so the memoized event cards don't re-render on every
+  // page render (hook kept above the loading early-return).
+  const openDetail = useCallback((occ) => {
+    setShareStatus('')
+    setDetail(occ)
+    trackCalendarEvent('open', occ.id)
+  }, [])
 
   // A selected day only makes sense in the month it was picked from. Keep it
   // when it still belongs to the visible grid (e.g. a search result jumping to
@@ -585,12 +623,7 @@ export default function Calendar() {
     trackCalendarNav('search', occ.hijriYear, occ.hijriMonth)
   }
 
-  // Event detail sheet: open from any event card, export as .ics, or share.
-  const openDetail = (occ) => {
-    setShareStatus('')
-    setDetail(occ)
-    trackCalendarEvent('open', occ.id)
-  }
+  // Event detail sheet: export as .ics or share from the sheet below.
   const closeDetail = () => { setDetail(null); setShareStatus('') }
 
   const detailIcs = (occ) => {
@@ -751,30 +784,18 @@ export default function Calendar() {
     )
   }
 
-  const renderEventCard = (occ, past) => {
-    const e = eventById(occ.id)
-    const loc = localizedEvent(e, lang, monthNames)
-    const days = occ.hijriDays || []
-    const dayBadge = days.length === 1 ? days[0] : `${days[0]}–${days[days.length - 1]}`
-    return (
-      <button
-        key={occ.id + '-' + occ.hijriYear + '-' + occ.hijriMonth + '-' + (occ.gregorianStart ? formatISODate(occ.gregorianStart) : '')}
-        type="button"
-        className={'cal-ev' + (past ? ' cal-ev-past' : '')}
-        onClick={() => openDetail(occ)}
-      >
-        <div className="cal-ev-date">
-          <span className="cal-ev-day">{dayBadge}</span>
-          <span className="cal-ev-mon">{monthNamesShort[occ.hijriMonth - 1] || occ.hijriMonth}</span>
-        </div>
-        <div className="cal-ev-body">
-          <div className="cal-ev-title">{loc.label}</div>
-          {loc.description && <div className="cal-ev-desc">{loc.description}</div>}
-          <div className="cal-ev-greg">{formatOccurrenceDate(occ, lang)}</div>
-        </div>
-      </button>
-    )
-  }
+  const renderEventCard = (occ, past) => (
+    <EventCard
+      key={occ.id + '-' + occ.hijriYear + '-' + occ.hijriMonth + '-' + (occ.gregorianStart ? formatISODate(occ.gregorianStart) : '')}
+      occ={occ}
+      past={past}
+      event={eventById(occ.id)}
+      lang={lang}
+      monthNames={monthNames}
+      monthNamesShort={monthNamesShort}
+      onOpen={openDetail}
+    />
+  )
 
   return (
     <div className="content-page">

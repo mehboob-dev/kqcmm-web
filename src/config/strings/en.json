@@ -47,6 +47,7 @@
     "otherEvents": "Other Events",
     "allEvents": "All",
     "filterEvents": "Filter events",
+    "noFilteredEvents": "No events in this filter",
     "unavailable": "Not yet configured",
     "unavailableHint": "The admin has not yet confirmed the moon sighting for this date.",
     "noUpcoming": "No upcoming events scheduled",

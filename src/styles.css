@@ -1331,6 +1331,11 @@ strong { font-weight: 700; }
 }
 .cal-filter-count { font-size: 0.9em; opacity: 0.8; }
 .cal-agenda-group + .cal-agenda-group { margin-top: 1em; }
+/* Off-screen month groups skip layout/paint until scrolled near. */
+.cal-agenda-group {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 10em;
+}
 .cal-agenda-head {
   display: flex;
   align-items: center;
