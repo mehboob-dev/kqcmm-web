@@ -57,7 +57,8 @@
     "nextMonth": "Next month",
     "hijriMode": "Hijri",
     "gregorianMode": "Gregorian",
-    "eventsOn": "Events on {date}"
+    "eventsOn": "Events on {date}",
+    "close": "Close"
   },
   "notFound": {
     "title": "404",

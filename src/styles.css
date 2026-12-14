@@ -814,6 +814,20 @@ strong { font-weight: 700; }
 .cal-grid-day.no-hijri {
   opacity: 0.55;
 }
+/* Days with events are tappable and expand their events below the grid. */
+.cal-grid-day.has-event {
+  cursor: pointer;
+}
+.cal-grid-day.has-event:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.cal-grid-day.is-selected {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.cal-grid-day.is-today.is-selected {
+  box-shadow: inset 0 0 0 2px #fff, 0 0.12em 0.5em rgba(0, 0, 0, 0.2);
+}
 .cal-grid-dots {
   position: absolute;
   bottom: 0.2em;
@@ -1042,6 +1056,25 @@ strong { font-weight: 700; }
   flex-direction: column;
   gap: 0.5em;
   margin-bottom: 1.2em;
+}
+/* Events expanded for the selected grid day */
+.cal-selected-list {
+  max-height: 45vh;
+  overflow-y: auto;
+  padding-right: 0.2em;
+}
+.cal-selected-close {
+  margin-left: auto;
+  padding: 0 0.35em;
+  font-size: 1.2em;
+  line-height: 1;
+  color: var(--text-muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.cal-selected-close:hover {
+  color: var(--text);
 }
 .cal-ev {
   display: flex;

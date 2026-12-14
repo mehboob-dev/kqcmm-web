@@ -92,6 +92,10 @@ function configuredSpan(monthStarts) {
   return { first: dayOrdinal(first), last: dayOrdinal(last) }
 }
 
+// Grid-cell lookup key: an ISO date ("YYYY-MM-DD") shared by the event index
+// and the selected-day state.
+const dayOrdKey = (date) => formatISODate(date)
+
 // A vertical column (Monthly / Other) that scrolls its list within a fixed
 // height — keeps the page compact no matter how many events exist.
 // Capped at 50 initially for past events to avoid mounting thousands of DOM elements.
@@ -142,6 +146,8 @@ export default function Calendar() {
   })
   // viewed month { year, month } — init to the month containing today
   const [view, setView] = useState(null)
+  // ISO date of the grid day whose events are expanded below the grid
+  const [selectedDay, setSelectedDay] = useState(null)
 
   useEffect(() => {
     loadStrings(lang).then(setStrings)
@@ -151,6 +157,9 @@ export default function Calendar() {
     const id = setInterval(() => setToday(todayLocal()), 60000)
     return () => clearInterval(id)
   }, [])
+
+  // A selected day only makes sense in the month it was picked from.
+  useEffect(() => { setSelectedDay(null) }, [view, viewMode])
 
   // Initialize view to the current month (Hijri or Gregorian) based on viewMode
   useEffect(() => {
@@ -209,7 +218,6 @@ export default function Calendar() {
 
   // Map event ids -> Gregorian day ordinal for marking grid cells. Multi-day
   // occurrences are indexed under every day they cover, not just their start.
-  const dayOrdKey = ({ y, m, d }) => `${y}-${m}-${d}`
   const eventByOrd = useMemo(() => {
     const map = new Map()
     if (!occurrences) return map
@@ -283,6 +291,8 @@ export default function Calendar() {
 
   const next = nextOccurrence(occurrences, today)
   const cal = strings?.calendar || {}
+  const selectedEvents = selectedDay ? (eventByOrd.get(selectedDay) || []) : []
+  const selectedDate = selectedDay ? parseISODate(selectedDay) : null
 
   const isMonthly = (occ) => occ.rule === 'hijri-monthly'
 
@@ -397,10 +407,12 @@ export default function Calendar() {
         <div className="cal-grid-toggle">
           <button
             className={'cal-toggle-btn' + (viewMode === 'hijri' ? ' active' : '')}
+            aria-pressed={viewMode === 'hijri'}
             onClick={() => switchMode('hijri')}
           >{cal.hijriMode || 'Hijri'}</button>
           <button
             className={'cal-toggle-btn' + (viewMode === 'gregorian' ? ' active' : '')}
+            aria-pressed={viewMode === 'gregorian'}
             onClick={() => switchMode('gregorian')}
           >{cal.gregorianMode || 'Gregorian'}</button>
         </div>
@@ -412,35 +424,50 @@ export default function Calendar() {
             </div>
             <div className="cal-grid-days">
               {Array.from({ length: grid.firstWeekday }).map((_, i) => <div key={'b' + i} className="cal-grid-day cal-grid-blank" />)}
-              {grid.cells.map(cell => (
-                <div
-                  key={viewMode === 'gregorian' ? cell.day : cell.hijriDay}
-                  className={'cal-grid-day' + (cell.isToday ? ' is-today' : '') + (cell.events.length ? ' has-event' : '') + (viewMode === 'gregorian' && cell.hijriDay === null ? ' no-hijri' : '')}
-                  title={cell.events.length ? `${cell.events.length} event${cell.events.length > 1 ? 's' : ''}` : ''}
-                >
-                  {viewMode === 'gregorian' ? (
-                    <>
-                      <span className="cal-grid-daynum">{cell.day}</span>
-                      <span className="cal-grid-greg">{cell.hijriDay != null ? `${cell.hijriDay} ${monthNamesShort[cell.hijriMonth - 1] || ''}` : ''}</span>
-                    </>
-                  ) : (
-                    <>
-                      <span className="cal-grid-daynum">{cell.hijriDay}</span>
-                      <span className="cal-grid-greg">{formatDayMonth(cell.gregorian, lang)}</span>
-                    </>
-                  )}
-                  {cell.events.length > 0 && (
-                    <span className="cal-grid-dots">
-                      {Array.from({ length: Math.min(cell.events.length, GRID_MAX_DOTS) }).map((_, i) =>
-                        <span key={i} className="cal-grid-dot" />
-                      )}
-                      {cell.events.length > GRID_MAX_DOTS && (
-                        <span className="cal-grid-more">+{cell.events.length - GRID_MAX_DOTS}</span>
-                      )}
-                    </span>
-                  )}
-                </div>
-              ))}
+              {grid.cells.map(cell => {
+                const iso = dayOrdKey(cell.gregorian)
+                const hasEvents = cell.events.length > 0
+                const isSelected = selectedDay === iso
+                const dateLabel = formatDisplayDate(cell.gregorian, lang)
+                const toggleDay = () => setSelectedDay(isSelected ? null : iso)
+                return (
+                  <div
+                    key={viewMode === 'gregorian' ? cell.day : cell.hijriDay}
+                    className={'cal-grid-day' + (cell.isToday ? ' is-today' : '') + (hasEvents ? ' has-event' : '') + (isSelected ? ' is-selected' : '') + (viewMode === 'gregorian' && cell.hijriDay === null ? ' no-hijri' : '')}
+                    title={hasEvents ? `${cell.events.length} ${cal.eventLabel || 'Event'}` : ''}
+                    role={hasEvents ? 'button' : undefined}
+                    tabIndex={hasEvents ? 0 : undefined}
+                    aria-pressed={hasEvents ? isSelected : undefined}
+                    aria-label={hasEvents ? (cal.eventsOn || 'Events on {date}').replace('{date}', dateLabel) : dateLabel}
+                    onClick={hasEvents ? toggleDay : undefined}
+                    onKeyDown={hasEvents ? (e) => {
+                      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleDay() }
+                    } : undefined}
+                  >
+                    {viewMode === 'gregorian' ? (
+                      <>
+                        <span className="cal-grid-daynum">{cell.day}</span>
+                        <span className="cal-grid-greg">{cell.hijriDay != null ? `${cell.hijriDay} ${monthNamesShort[cell.hijriMonth - 1] || ''}` : ''}</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="cal-grid-daynum">{cell.hijriDay}</span>
+                        <span className="cal-grid-greg">{formatDayMonth(cell.gregorian, lang)}</span>
+                      </>
+                    )}
+                    {hasEvents && (
+                      <span className="cal-grid-dots" aria-hidden="true">
+                        {Array.from({ length: Math.min(cell.events.length, GRID_MAX_DOTS) }).map((_, i) =>
+                          <span key={i} className="cal-grid-dot" />
+                        )}
+                        {cell.events.length > GRID_MAX_DOTS && (
+                          <span className="cal-grid-more">+{cell.events.length - GRID_MAX_DOTS}</span>
+                        )}
+                      </span>
+                    )}
+                  </div>
+                )
+              })}
             </div>
             <div className="cal-grid-legend">
               <span className="cal-legend-item"><span className="cal-legend-dot cal-legend-dot-today" /> {cal.todayLabel || 'Today'}</span>
@@ -457,6 +484,22 @@ export default function Calendar() {
           </div>
         )}
       </div>
+
+      {/* SELECTED DAY — events for the tapped/clicked grid day */}
+      {selectedDay && selectedEvents.length > 0 && (
+        <div className="cal-row cal-selected-row">
+          <div className="cal-sec-head">
+            <h3 className="cal-sec-title">
+              {(cal.eventsOn || 'Events on {date}').replace('{date}', formatDisplayDate(selectedDate, lang))}
+            </h3>
+            <span className="cal-sec-count">{selectedEvents.length}</span>
+            <button type="button" className="cal-selected-close" onClick={() => setSelectedDay(null)} aria-label={cal.close || 'Close'}>×</button>
+          </div>
+          <div className="cal-ev-list cal-selected-list">
+            {selectedEvents.map(occ => renderEventCard(occ, false))}
+          </div>
+        </div>
+      )}
 
       {/* TODAY'S EVENTS — all events mapped to today, split into
           Monthly | Other columns. When none are scheduled today, show the

@@ -57,7 +57,8 @@
     "nextMonth": "Agla mahina",
     "hijriMode": "Hijri",
     "gregorianMode": "Gregorian",
-    "eventsOn": "{date} ke events"
+    "eventsOn": "{date} ke events",
+    "close": "Band karein"
   },
   "notFound": {
     "title": "404",
