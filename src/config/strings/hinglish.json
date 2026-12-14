@@ -49,7 +49,15 @@
     "unavailableHint": "Admin ne is tareekh ke liye moon sighting abhi confirm nahi ki hai.",
     "noUpcoming": "Koi upcoming event nahi hai",
     "todayEvents": "Aaj Ke Events",
-    "showMore": "Aur dikhayein (+50)"
+    "showMore": "Aur dikhayein (+50)",
+    "loading": "Load ho raha hai...",
+    "loadError": "Calendar load nahi ho paya. Thodi der baad koshish karein.",
+    "eventLabel": "Event",
+    "prevMonth": "Pichla mahina",
+    "nextMonth": "Agla mahina",
+    "hijriMode": "Hijri",
+    "gregorianMode": "Gregorian",
+    "eventsOn": "{date} ke events"
   },
   "notFound": {
     "title": "404",

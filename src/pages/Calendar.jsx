@@ -23,33 +23,46 @@ import {
   occurrenceDays,
 } from '../utils/hijriCalendar'
 
-// Weekday header labels (3 letters) — Sunday-first. Localized via toLocaleDateString
-// when available, but a static 3-letter set keeps the grid compact across languages.
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+// App languages are en / hinglish / urdu; map them to Intl locales for date
+// names. Hinglish uses Latin script, so English date names are correct for it.
+function localeFor(lang) {
+  if (lang === 'urdu') return 'ur'
+  if (lang === 'hinglish') return 'en-IN'
+  return 'en'
+}
+
+// Short weekday labels, Sunday-first. Generated from a known Sunday so the
+// header follows the active language instead of a hardcoded English list.
+function weekdayLabels(lang) {
+  const fmt = new Intl.DateTimeFormat(localeFor(lang), { weekday: 'short' })
+  return Array.from({ length: 7 }, (_, i) => fmt.format(new Date(2023, 0, 1 + i)))
+}
+
+function gregorianMonthName(year, month, lang) {
+  return new Intl.DateTimeFormat(localeFor(lang), { month: 'long' }).format(new Date(year, month - 1, 1))
+}
 
 // Maximum number of event dots shown on a single grid cell. Days can hold many
 // events (up to ~27 from the recovered dataset), so cap the dots and show a
 // "+N" marker instead of flooding the cell.
 const GRID_MAX_DOTS = 3
 
-const GREG_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
-
-function formatDisplayDate({ y, m, d }) {
+function formatDisplayDate({ y, m, d }, lang) {
   const date = new Date(y, m - 1, d)
-  return date.toLocaleDateString(undefined, { weekday: 'short', year: 'numeric', month: 'long', day: 'numeric' })
+  return date.toLocaleDateString(localeFor(lang), { weekday: 'short', year: 'numeric', month: 'long', day: 'numeric' })
 }
 
-function formatDayMonth({ y, m, d }) {
+function formatDayMonth({ y, m, d }, lang) {
   const date = new Date(y, m - 1, d)
-  return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+  return date.toLocaleDateString(localeFor(lang), { month: 'short', day: 'numeric' })
 }
 
 // "Mon, July 5, 2026" for single-day occurrences, "start – end" for multi-day.
-function formatOccurrenceDate(occ) {
+function formatOccurrenceDate(occ, lang) {
   if (!occ?.gregorianStart) return ''
-  const start = formatDisplayDate(occ.gregorianStart)
+  const start = formatDisplayDate(occ.gregorianStart, lang)
   if (!occ.gregorianEnd || formatISODate(occ.gregorianEnd) === formatISODate(occ.gregorianStart)) return start
-  return `${start} – ${formatDisplayDate(occ.gregorianEnd)}`
+  return `${start} – ${formatDisplayDate(occ.gregorianEnd, lang)}`
 }
 
 // Nearest configured Hijri month to a civil date: the containing month when
@@ -243,7 +256,7 @@ export default function Calendar() {
     return (
       <div className="content-page">
         <p style={{ color: 'var(--text-muted)', textAlign: 'center', padding: 40 }}>
-          Loading...
+          {strings?.calendar?.loading || 'Loading...'}
         </p>
       </div>
     )
@@ -348,7 +361,7 @@ export default function Calendar() {
         <div className="cal-ev-body">
           <div className="cal-ev-title">{loc.label}</div>
           {loc.description && <div className="cal-ev-desc">{loc.description}</div>}
-          <div className="cal-ev-greg">{formatOccurrenceDate(occ)}</div>
+          <div className="cal-ev-greg">{formatOccurrenceDate(occ, lang)}</div>
         </div>
       </div>
     )
@@ -362,12 +375,12 @@ export default function Calendar() {
       {/* MONTH GRID */}
       <div className="cal-grid-card">
         <div className="cal-grid-nav">
-          <button className="cal-nav-btn" onClick={goPrev} disabled={!canPrev} aria-label="Previous month">‹</button>
+          <button className="cal-nav-btn" onClick={goPrev} disabled={!canPrev} aria-label={cal.prevMonth || 'Previous month'}>‹</button>
           <div className="cal-grid-title">
             <div className="cal-grid-month">
               {grid.hasData
                 ? (viewMode === 'gregorian'
-                    ? `${GREG_MONTHS[grid.month - 1] || grid.month} ${grid.year}`
+                    ? `${gregorianMonthName(grid.year, grid.month, lang)} ${grid.year}`
                     : `${monthNames[grid.month - 1] || grid.month} ${grid.year}`)
                 : ''}
             </div>
@@ -377,7 +390,7 @@ export default function Calendar() {
                 : ''}
             </div>
           </div>
-          <button className="cal-nav-btn" onClick={goNext} disabled={!canNext} aria-label="Next month">›</button>
+          <button className="cal-nav-btn" onClick={goNext} disabled={!canNext} aria-label={cal.nextMonth || 'Next month'}>›</button>
         </div>
 
         {/* View mode toggle */}
@@ -385,17 +398,17 @@ export default function Calendar() {
           <button
             className={'cal-toggle-btn' + (viewMode === 'hijri' ? ' active' : '')}
             onClick={() => switchMode('hijri')}
-          >Hijri</button>
+          >{cal.hijriMode || 'Hijri'}</button>
           <button
             className={'cal-toggle-btn' + (viewMode === 'gregorian' ? ' active' : '')}
             onClick={() => switchMode('gregorian')}
-          >Gregorian</button>
+          >{cal.gregorianMode || 'Gregorian'}</button>
         </div>
 
         {grid.hasData ? (
           <>
             <div className="cal-grid-weekdays">
-              {WEEKDAYS.map((w, i) => <div key={i} className="cal-grid-wd">{w}</div>)}
+              {weekdayLabels(lang).map((w, i) => <div key={i} className="cal-grid-wd">{w}</div>)}
             </div>
             <div className="cal-grid-days">
               {Array.from({ length: grid.firstWeekday }).map((_, i) => <div key={'b' + i} className="cal-grid-day cal-grid-blank" />)}
@@ -413,7 +426,7 @@ export default function Calendar() {
                   ) : (
                     <>
                       <span className="cal-grid-daynum">{cell.hijriDay}</span>
-                      <span className="cal-grid-greg">{formatDayMonth(cell.gregorian)}</span>
+                      <span className="cal-grid-greg">{formatDayMonth(cell.gregorian, lang)}</span>
                     </>
                   )}
                   {cell.events.length > 0 && (
@@ -431,7 +444,7 @@ export default function Calendar() {
             </div>
             <div className="cal-grid-legend">
               <span className="cal-legend-item"><span className="cal-legend-dot cal-legend-dot-today" /> {cal.todayLabel || 'Today'}</span>
-              <span className="cal-legend-item"><span className="cal-legend-dot cal-legend-dot-event" /> Event</span>
+              <span className="cal-legend-item"><span className="cal-legend-dot cal-legend-dot-event" /> {cal.eventLabel || 'Event'}</span>
             </div>
           </>
         ) : view ? (
@@ -469,16 +482,22 @@ export default function Calendar() {
             <div className="cal-nextstrip-date">
               {hijriLabel(next.occurrence.hijriYear, next.occurrence.hijriMonth, next.occurrence.hijriDays[0], monthNames, lang)}
               <span className="cal-nextstrip-sep">·</span>
-              {formatOccurrenceDate(next.occurrence)}
+              {formatOccurrenceDate(next.occurrence, lang)}
             </div>
           </div>
           <div className="cal-nextstrip-count">
             {next.daysUntil === 0
               ? <span className="cal-nextstrip-num cal-nextstrip-now">{cal.todayLabel || 'Today'}</span>
-              : (<>
-                <span className="cal-nextstrip-num">{next.daysUntil}</span>
-                <span className="cal-nextstrip-unit">{cal.inDays ? (cal.inDays.split('{n}')[1] || '').trim() : 'days'}</span>
-              </>)}
+              : (() => {
+                // Render the whole template around the number ("in 5 days"),
+                // not just the part after {n}.
+                const [before = '', after = ''] = (cal.inDays || 'in {n} days').split('{n}')
+                return (<>
+                  {before.trim() && <span className="cal-nextstrip-unit">{before.trim()}</span>}
+                  <span className="cal-nextstrip-num">{next.daysUntil}</span>
+                  <span className="cal-nextstrip-unit">{after.trim() || 'days'}</span>
+                </>)
+              })()}
           </div>
         </div>
       ) : (

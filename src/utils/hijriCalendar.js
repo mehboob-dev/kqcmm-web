@@ -421,7 +421,8 @@ export function localizedEvent(event, lang, monthNames) {
 export function hijriLabel(hijriYear, hijriMonth, hijriDay, monthNames, lang) {
   const names = monthNames || []
   const monthName = names[hijriMonth - 1] || String(hijriMonth)
-  if (lang === 'ur' || lang === 'ar') {
+  // 'urdu' is the app's language code; 'ur'/'ar' cover Intl-style codes.
+  if (lang === 'urdu' || lang === 'ur' || lang === 'ar') {
     return `${hijriDay} ${monthName} ${hijriYear}ھ`
   }
   return `${hijriDay} ${monthName} ${hijriYear}`
