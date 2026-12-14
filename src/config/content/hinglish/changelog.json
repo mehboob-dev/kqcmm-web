@@ -8,7 +8,6 @@
         "changes": [
           "Calendar ke din jinke events hain ab tap kiye ja sakte hain — kisi din ko chun kar uske events month grid ke neeche dekhein.",
           "Multi-day Islamic events ab har us din par dikhte hain jitne din wo chalte hain, sirf pehle din par nahi.",
-          "Jo events abhi tareekh se nahi jude (moon sighting pending) wo 'Abhi set nahi hai' mein listed hote hain, ghayab nahi hote.",
           "Calendar ke labels, weekday names aur tareekhein ab aapki chuni hui zubaan mein hain.",
           "Content load na hone par calendar ab 'Loading...' par atakta nahi, aur kholne par 'Abhi set nahi hai' ki jhalak nahi aati.",
           "Gregorian browsing ab un mahinon par ruk jata hai jinke liye calendar data nahi hai."
