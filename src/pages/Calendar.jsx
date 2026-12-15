@@ -961,14 +961,19 @@ export default function Calendar() {
 
       {/* TODAY CARD */}
       <section className="cal-hero" aria-label={cal.todayLabel || 'Today'}>
-        <svg className="cal-hero-pattern" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
-          <g fill="none" stroke="currentColor" strokeWidth="1">
-            <rect x="45" y="45" width="110" height="110" />
-            <rect x="45" y="45" width="110" height="110" transform="rotate(45 100 100)" />
-            <circle cx="100" cy="100" r="38" />
-            <rect x="68" y="68" width="64" height="64" />
-            <rect x="68" y="68" width="64" height="64" transform="rotate(45 100 100)" />
-          </g>
+        <svg className="cal-hero-pattern" aria-hidden="true" focusable="false">
+          <defs>
+            <pattern id="cal-hero-star" width="240" height="240" patternUnits="userSpaceOnUse">
+              <g fill="none" stroke="currentColor" strokeWidth="1">
+                <rect x="54" y="54" width="132" height="132" />
+                <rect x="54" y="54" width="132" height="132" transform="rotate(45 120 120)" />
+                <circle cx="120" cy="120" r="46" />
+                <rect x="82" y="82" width="77" height="77" />
+                <rect x="82" y="82" width="77" height="77" transform="rotate(45 120 120)" />
+              </g>
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#cal-hero-star)" />
         </svg>
         <div className="cal-hero-top">
           <div className="cal-hero-date">

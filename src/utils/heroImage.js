@@ -82,7 +82,7 @@ export function drawHeroImage(canvas, opts) {
     eventsText = '',
     viewDayText = 'View day',
     width = 540,
-    height = 300,
+    height = 540,
     scale = 2,
   } = opts
 
@@ -93,52 +93,57 @@ export function drawHeroImage(canvas, opts) {
 
   // Card background: the active accent, lifted at the top and deepened at the
   // bottom like the live hero gradient.
-  const pad = 26
-  const radius = 24
-  const bg = ctx.createLinearGradient(0, 0, width * 0.7, height)
+  const pad = 42
+  const bg = ctx.createLinearGradient(0, 0, width, height)
   bg.addColorStop(0, mixColor(accent, '#fff8e2', 0.14))
   bg.addColorStop(0.5, accent)
   bg.addColorStop(1, mixColor(accent, '#0e140c', 0.3))
-  roundRect(ctx, 0, 0, width, height, radius)
   ctx.fillStyle = bg
-  ctx.fill()
+  ctx.fillRect(0, 0, width, height)
 
-  drawPattern(ctx, width * 0.6, height * 0.5, 200)
+  // Tiled star geometry across the whole square.
+  const tile = 200
+  for (let y = tile / 2; y < height + tile; y += tile) {
+    for (let x = tile / 2; x < width + tile; x += tile) {
+      drawPattern(ctx, x, y, 140)
+    }
+  }
 
   // Chip + Hijri year row.
-  ctx.font = `800 10px ${fontFamily}`
+  ctx.font = `800 13px ${fontFamily}`
   const chipText = todayLabel.toUpperCase()
-  const chipW = ctx.measureText(chipText).width + 20
-  roundRect(ctx, pad, 24, chipW, 22, 11)
+  const chipW = ctx.measureText(chipText).width + 28
+  const chipH = 32
+  roundRect(ctx, pad, pad, chipW, chipH, chipH / 2)
   ctx.fillStyle = CREAM
   ctx.fill()
   ctx.fillStyle = INK
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.fillText(chipText, pad + chipW / 2, 35.5)
+  ctx.fillText(chipText, pad + chipW / 2, pad + chipH / 2 + 0.5)
 
   if (hijriYear != null) {
-    ctx.font = `600 13px ${fontFamily}`
+    ctx.font = `600 17px ${fontFamily}`
     ctx.textAlign = 'left'
     ctx.fillStyle = 'rgba(247, 240, 220, 0.92)'
-    ctx.fillText(`${hijriYear} AH`, pad + chipW + 10, 36)
+    ctx.fillText(`${hijriYear} AH`, pad + chipW + 14, pad + chipH / 2 + 1)
   }
 
   // Moon panel.
-  const panelW = 158
+  const panelW = 210
+  const panelH = 116
   const panelX = width - pad - panelW
-  const panelY = 22
-  const panelH = 78
-  roundRect(ctx, panelX, panelY, panelW, panelH, 14)
+  const panelY = pad
+  roundRect(ctx, panelX, panelY, panelW, panelH, 22)
   ctx.fillStyle = 'rgba(244, 236, 212, 0.1)'
   ctx.fill()
   ctx.strokeStyle = 'rgba(244, 236, 212, 0.28)'
   ctx.lineWidth = 1
   ctx.stroke()
 
-  const moonCx = panelX + 30
+  const moonCx = panelX + 42
   const moonCy = panelY + panelH / 2
-  const moonR = 19
+  const moonR = 27
   ctx.beginPath()
   ctx.arc(moonCx, moonCy, moonR, 0, Math.PI * 2)
   ctx.fillStyle = 'rgba(18, 24, 16, 0.5)'
@@ -154,40 +159,46 @@ export function drawHeroImage(canvas, opts) {
     ctx.restore()
   }
 
-  const moonTextX = panelX + 58
+  const moonTextX = panelX + 82
   ctx.textAlign = 'left'
   ctx.textBaseline = 'alphabetic'
-  ctx.font = `700 12px ${fontFamily}`
+  ctx.font = `700 13px ${fontFamily}`
   ctx.fillStyle = TEXT
-  ctx.fillText(fitText(ctx, moonPhaseLabel, panelW - 68), moonTextX, panelY + 36)
+  ctx.fillText(fitText(ctx, moonPhaseLabel, panelW - 94), moonTextX, panelY + 52)
   if (illumination != null) {
     ctx.font = `11px ${fontFamily}`
     ctx.fillStyle = GOLD
-    ctx.fillText(fitText(ctx, `${illumination}% illum.`, panelW - 68), moonTextX, panelY + 53)
+    ctx.fillText(fitText(ctx, `${illumination}% illum.`, panelW - 94), moonTextX, panelY + 72)
   }
 
   // Hijri date (serif) and Gregorian line.
-  const maxDateW = panelX - pad - 12
-  let titleSize = 40
+  let titleSize = 82
   let title = hijriDay != null ? `${hijriDay} ${hijriMonthName}`.trim() : '—'
   do {
     ctx.font = `700 ${titleSize}px ${SERIF}`
-    if (ctx.measureText(title).width <= maxDateW || titleSize <= 20) break
+    if (ctx.measureText(title).width <= width - pad * 2 || titleSize <= 30) break
     titleSize -= 2
   } while (true)
   ctx.fillStyle = TEXT
-  ctx.fillText(title, pad, 92)
+  ctx.fillText(title, pad, 300)
 
-  ctx.font = `15px ${fontFamily}`
+  ctx.font = `22px ${fontFamily}`
   ctx.fillStyle = 'rgba(247, 240, 220, 0.82)'
-  ctx.fillText(fitText(ctx, gregorianText, width - pad * 2), pad, 118)
+  ctx.fillText(fitText(ctx, gregorianText, width - pad * 2), pad, 342)
+
+  ctx.strokeStyle = 'rgba(244, 236, 212, 0.22)'
+  ctx.lineWidth = 1
+  ctx.beginPath()
+  ctx.moveTo(pad, 392)
+  ctx.lineTo(width - pad, 392)
+  ctx.stroke()
 
   // Footer: events pill on the left, View day button on the right.
-  const footY = height - pad - 30
-  const btnH = 30
-  ctx.font = `700 12px ${fontFamily}`
+  const btnH = 48
+  const footY = height - pad - btnH
+  ctx.font = `700 17px ${fontFamily}`
   const btnTextW = ctx.measureText(viewDayText).width
-  const btnW = btnTextW + 32
+  const btnW = btnTextW + 52
   const btnX = width - pad - btnW
 
   roundRect(ctx, btnX, footY, btnW, btnH, btnH / 2)
@@ -196,31 +207,31 @@ export function drawHeroImage(canvas, opts) {
   ctx.fillStyle = INK
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.fillText(viewDayText, btnX + btnW / 2 - 4, footY + btnH / 2 + 0.5)
+  ctx.fillText(viewDayText, btnX + btnW / 2 - 6, footY + btnH / 2 + 1)
   ctx.strokeStyle = INK
-  ctx.lineWidth = 1.6
+  ctx.lineWidth = 2
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'
   ctx.beginPath()
-  ctx.moveTo(btnX + btnW - 14, footY + 11)
-  ctx.lineTo(btnX + btnW - 10, footY + 15)
-  ctx.lineTo(btnX + btnW - 14, footY + 19)
+  ctx.moveTo(btnX + btnW - 22, footY + 18)
+  ctx.lineTo(btnX + btnW - 16, footY + 24)
+  ctx.lineTo(btnX + btnW - 22, footY + 30)
   ctx.stroke()
 
-  const eventsMaxW = btnX - 10 - pad
-  ctx.font = `600 12px ${fontFamily}`
-  const events = fitText(ctx, eventsText, eventsMaxW - 28)
-  const eventsW = Math.min(eventsMaxW, ctx.measureText(events).width + 28)
+  const eventsMaxW = btnX - 14 - pad
+  ctx.font = `600 17px ${fontFamily}`
+  const events = fitText(ctx, eventsText, eventsMaxW - 40)
+  const eventsW = Math.min(eventsMaxW, ctx.measureText(events).width + 40)
   roundRect(ctx, pad, footY, eventsW, btnH, btnH / 2)
   ctx.fillStyle = 'rgba(18, 24, 16, 0.32)'
   ctx.fill()
   ctx.beginPath()
-  ctx.arc(pad + 13, footY + btnH / 2, 4, 0, Math.PI * 2)
+  ctx.arc(pad + 22, footY + btnH / 2, 5.5, 0, Math.PI * 2)
   ctx.fillStyle = GOLD
   ctx.fill()
   ctx.fillStyle = TEXT
   ctx.textAlign = 'left'
-  ctx.fillText(events, pad + 23, footY + btnH / 2 + 0.5)
+  ctx.fillText(events, pad + 38, footY + btnH / 2 + 1)
 
   return canvas
 }

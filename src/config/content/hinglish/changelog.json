@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.25.5",
+        "date": "2026-12-15",
+        "changes": [
+          "Week strip ab bina scroll ke fit hoti hai (phone par aaj ka card apni row mein), hero ka star pattern poore card par, chaand bada, aur share wali image ab 1080×1080 square hai."
+        ]
+      },
+      {
         "version": "5.25.4",
         "date": "2026-12-15",
         "changes": [

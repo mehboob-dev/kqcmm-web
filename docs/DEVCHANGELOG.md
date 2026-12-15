@@ -4,6 +4,21 @@
 
 Maintain both changelogs together when work lands. Latest version at the top.
 
+## 5.25.5 — 2026-12-15
+
+### User-facing
+- **Week strip** — fits without any horizontal scrolling: on phones (below 30em) the today card takes its own full-width row and the seven day pills stay wide underneath; on tablets/desktop the pills and today card share the full row proportionally.
+- **Hero** — the star geometry now tiles across the whole card and the moon glyph is larger.
+- **Share image** — the card is exported as a square 1080×1080 PNG.
+
+### Internal / docs
+- **`src/pages/Calendar.jsx`** — the pattern SVG uses a `<pattern>` tile (240 user units, no viewBox so units are CSS px) filling the card; the today card's weekday suffix is wrapped in `.cal-week-card-dow`.
+- **`src/styles.css`** — `.cal-week` has no overflow/scroll; pills `flex: 1 1 0` (min 0), today `flex: 3.2 1 0`, no max caps, `justify-content: center`; below 30em the strip wraps with the today card on its own row; type scales up at 48em. `.cal-hero-pattern` is now `inset: 0` full-size; `.cal-moon` 3.2em (3.8em wide screens).
+- **`src/utils/heroImage.js`** — square 540×540 logical canvas at 2x (1080×1080): tiled pattern, larger moon panel, 82px serif date, divider and larger footer pills.
+- **Version bump** — `5.25.4` → `5.25.5`; public changelogs, DEVCHANGELOG, `package.json` and the About version card synchronized.
+
+---
+
 ## 5.25.4 — 2026-12-15
 
 ### User-facing

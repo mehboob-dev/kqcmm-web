@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.25.5",
+        "date": "2026-12-15",
+        "changes": [
+          "The week strip now always fits without scrolling (on phones the today card gets its own row above the days), the hero's star pattern covers the whole card, the moon is larger, and the shared card image is now a 1080×1080 square."
+        ]
+      },
+      {
         "version": "5.25.4",
         "date": "2026-12-15",
         "changes": [
