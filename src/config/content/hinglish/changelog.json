@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.25.3",
+        "date": "2026-12-15",
+        "changes": [
+          "Calendar ki week strip ab har device par screen mein fit hoti hai: bohot chhoti phones par aaj ka card saat dinon ke pills ke upar chala jata hai, scroll nahi karna padta."
+        ]
+      },
+      {
         "version": "5.25.2",
         "date": "2026-12-15",
         "changes": [

@@ -4,6 +4,19 @@
 
 Maintain both changelogs together when work lands. Latest version at the top.
 
+## 5.25.3 — 2026-12-15
+
+### User-facing
+- **Calendar week strip** — no horizontal scrolling anywhere: the seven pills share the available width, and on very narrow phones the today card moves to its own row above them.
+- The today card shows just "Today" below 30em (the weekday is already implied by the pills), so the date and event count still fit.
+
+### Internal / docs
+- **`src/styles.css`** — removed `overflow-x`, momentum scrolling and snap from `.cal-week`; pills are `flex: 1 1 0` (no min-width) and the today card is `flex: 3.2 1 0`, so all seven items always fit. Below `22em` the strip wraps: today card `flex: 1 1 100%` first, seven pills on the next row. `.cal-week-card-dow` is hidden below `30em`.
+- **`src/pages/Calendar.jsx`** — the weekday suffix in the today card is wrapped in `.cal-week-card-dow`.
+- **Version bump** — `5.25.2` → `5.25.3`; public changelogs, DEVCHANGELOG, `package.json` and the About version card synchronized.
+
+---
+
 ## 5.25.2 — 2026-12-15
 
 ### User-facing

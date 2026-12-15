@@ -1061,7 +1061,10 @@ export default function Calendar() {
                   aria-label={ariaLabel}
                 >
                   <span className="cal-week-card-top">
-                    <span className="cal-week-card-today">{cal.todayLabel || 'Today'} · {dow}</span>
+                    <span className="cal-week-card-today">
+                      {cal.todayLabel || 'Today'}
+                      <span className="cal-week-card-dow"> · {dow}</span>
+                    </span>
                     <span className="cal-week-card-date">{formatDayMonth(day.date, lang)}</span>
                   </span>
                   <span className="cal-week-card-hijri">

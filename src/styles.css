@@ -856,27 +856,20 @@ strong { font-weight: 700; }
 .cal-week {
   display: flex;
   align-items: stretch;
-  gap: 0.25em;
+  gap: 0.2em;
   margin-bottom: 0.9em;
-  padding-bottom: 0.15em;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
 }
-.cal-week::-webkit-scrollbar { display: none; }
 .cal-week-day {
   flex: 1 1 0;
-  min-width: 2.2em;
+  min-width: 0;
   max-width: 3.2em;
-  scroll-snap-align: start;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
   gap: 0.2em;
-  min-height: 4.8em;
-  padding: 0.6em 0.1em 0.5em;
+  min-height: 4.4em;
+  padding: 0.6em 0.05em 0.5em;
   font: inherit;
   font-size: 1em;
   color: var(--text-muted);
@@ -912,14 +905,14 @@ strong { font-weight: 700; }
 
 /* The today pill expands into a filled card with the full date + events */
 .cal-week-card {
-  flex: 3.2 1 6.9em;
+  flex: 3.2 1 0;
+  min-width: 0;
   max-width: 12em;
-  scroll-snap-align: start;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 0.25em;
-  min-height: 4.8em;
+  min-height: 4.4em;
   padding: 0.55em 0.6em;
   font: inherit;
   font-size: 1em;
@@ -977,6 +970,18 @@ strong { font-weight: 700; }
   text-overflow: ellipsis;
 }
 .cal-week-card-dot { width: 0.5em; height: 0.5em; border-radius: 50%; background: #f0d590; flex-shrink: 0; }
+.cal-week-card-dow { display: none; }
+
+/* Very narrow phones: put the today card on its own row above the seven
+   day pills so nothing has to scroll or squeeze. */
+@media (max-width: 22em) {
+  .cal-week { flex-wrap: wrap; row-gap: 0.3em; }
+  .cal-week-card { order: -1; flex: 1 1 100%; max-width: none; }
+  .cal-week-day { max-width: none; }
+}
+@media (min-width: 30em) {
+  .cal-week-card-dow { display: inline; }
+}
 
 /* Month grid card */
 .cal-grid-card {

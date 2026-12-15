@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.25.3",
+        "date": "2026-12-15",
+        "changes": [
+          "The calendar week strip now fits the screen on every device: on very narrow phones the today card moves above the seven day pills instead of scrolling."
+        ]
+      },
+      {
         "version": "5.25.2",
         "date": "2026-12-15",
         "changes": [
