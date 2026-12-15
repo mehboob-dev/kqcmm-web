@@ -4,6 +4,18 @@
 
 Maintain both changelogs together when work lands. Latest version at the top.
 
+## 5.21.1 — 2026-12-15
+
+### User-facing
+- **Calendar lists** — the Upcoming/Past timeline and the selected-day list scroll inside a five-row box instead of paging with "Show more"; long event names/descriptions are clamped to one line (the detail sheet has the full text).
+
+### Internal / docs
+- **`src/pages/Calendar.jsx`** — `EventTimeline` renders every filtered item into the scroll container (no `limit`/Show more); the selected-day `selectedLimit` state and `AGENDA_PAGE` are gone; the timeline no longer takes a `moreLabel`.
+- **`src/styles.css`** — `.cal-timeline` and `.cal-selected-list` are 32em scroll viewports (five event cards at the default font), card title/description clamp with ellipsis, and timeline items use `content-visibility: auto` since every past event is now mounted.
+- **`docs/components.md`** updated. **Version bump** — `5.21.0` → `5.21.1`; public changelogs, DEVCHANGELOG, `package.json` and the About version card synchronized.
+
+---
+
 ## 5.21.0 — 2026-12-15
 
 ### User-facing

@@ -52,10 +52,6 @@ const GRID_MAX_DOTS = 3
 // Search results are capped so a broad query never mounts thousands of rows.
 const SEARCH_LIMIT = 40
 
-// Event lists page in 10 rows at a time: short enough to scroll past on a
-// phone, with a "Show more" button revealing the next page.
-const AGENDA_PAGE = 10
-
 function formatDisplayDate({ y, m, d }, lang) {
   const date = new Date(y, m - 1, d)
   return date.toLocaleDateString(localeFor(lang), { weekday: 'short', year: 'numeric', month: 'long', day: 'numeric' })
@@ -130,22 +126,20 @@ const EventCard = memo(function EventCard({ occ, past, event, lang, monthNames, 
 })
 
 // Month-grouped event timeline (Upcoming / Past): one vertical rail with a
-// Hijri month divider per group, Monthly/Other filter chips and 10-row paging.
-function EventTimeline({ items, past, renderEventCard, moreLabel, cal, monthNames }) {
+// Hijri month divider per group and Monthly/Other filter chips. The list
+// scrolls inside a five-row viewport instead of paging with "Show more".
+function EventTimeline({ items, past, renderEventCard, cal, monthNames }) {
   const [filter, setFilter] = useState('all')
-  const [limit, setLimit] = useState(AGENDA_PAGE)
 
   const monthly = items.filter(o => o.rule === 'hijri-monthly')
   const other = items.filter(o => o.rule !== 'hijri-monthly')
   const filtered = filter === 'monthly' ? monthly : filter === 'other' ? other : items
-  const isCapped = filtered.length > limit
-  const visible = isCapped ? filtered.slice(0, limit) : filtered
 
   // Group by Hijri month-year while preserving list order (upcoming ascending,
   // past descending as splitUpcomingPast returns them).
   const groups = []
   const byKey = new Map()
-  for (const occ of visible) {
+  for (const occ of filtered) {
     const key = `${occ.hijriYear}-${occ.hijriMonth}`
     let group = byKey.get(key)
     if (!group) {
@@ -171,7 +165,7 @@ function EventTimeline({ items, past, renderEventCard, moreLabel, cal, monthName
             type="button"
             className={'cal-filter-chip' + (filter === id ? ' active' : '')}
             aria-pressed={filter === id}
-            onClick={() => { setFilter(id); setLimit(AGENDA_PAGE) }}
+            onClick={() => setFilter(id)}
           >
             {label} <span className="cal-filter-count">{count}</span>
           </button>
@@ -198,11 +192,6 @@ function EventTimeline({ items, past, renderEventCard, moreLabel, cal, monthName
               ))}
             </div>
           ))}
-          {isCapped && (
-            <button type="button" className="cal-more-btn" onClick={() => setLimit(prev => prev + AGENDA_PAGE)}>
-              {moreLabel || cal.showMore || 'Show more'}
-            </button>
-          )}
         </div>
       )}
     </div>
@@ -235,8 +224,6 @@ export default function Calendar() {
     const fromUrl = searchParams.get('date')
     return parseISODate(fromUrl) ? fromUrl : null
   })
-  // how many of the selected day's events are shown (pages of 10)
-  const [selectedLimit, setSelectedLimit] = useState(AGENDA_PAGE)
   // month/year picker panel under the grid header (open state + browsed year)
   const [pickerOpen, setPickerOpen] = useState(false)
   const [pickerYear, setPickerYear] = useState(null)
@@ -490,7 +477,6 @@ export default function Calendar() {
   // Tapping a day on mobile expands the list BELOW the grid, which may be off
   // screen. Bring it into view without yanking the page when it already is.
   useEffect(() => {
-    setSelectedLimit(AGENDA_PAGE)
     if (!selectedDay || !selectedRowRef.current) return
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
     selectedRowRef.current.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' })
@@ -1024,12 +1010,7 @@ export default function Calendar() {
             <button type="button" className="cal-selected-close" onClick={() => setSelectedDay(null)} aria-label={cal.close || 'Close'}>×</button>
           </div>
           <div className="cal-ev-list cal-selected-list">
-            {selectedEvents.slice(0, selectedLimit).map(occ => renderEventCard(occ, false))}
-            {selectedEvents.length > selectedLimit && (
-              <button type="button" className="cal-more-btn" onClick={() => setSelectedLimit(prev => prev + AGENDA_PAGE)}>
-                {cal.showMore || 'Show more'}
-              </button>
-            )}
+            {selectedEvents.map(occ => renderEventCard(occ, false))}
           </div>
         </div>
       )}
@@ -1112,7 +1093,6 @@ export default function Calendar() {
             items={rangeItems}
             past={range === 'past'}
             renderEventCard={renderEventCard}
-            moreLabel={cal.showMore}
             cal={cal}
             monthNames={monthNames}
           />

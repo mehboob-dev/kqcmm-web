@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.21.1",
+        "date": "2026-12-15",
+        "changes": [
+          "Calendar ki event lists ab Show more buttons ki jagah paanch rows ke scroll box mein scroll hoti hain; lambi event names aur descriptions list mein chhoti kar di jati hain (poora text dekhne ke liye event par tap karein)."
+        ]
+      },
+      {
         "version": "5.21.0",
         "date": "2026-12-15",
         "changes": [

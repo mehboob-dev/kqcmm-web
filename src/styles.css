@@ -1345,7 +1345,15 @@ strong { font-weight: 700; }
 }
 .cal-filter-count { font-size: 0.9em; opacity: 0.8; }
 /* Rail */
-.cal-timeline { position: relative; padding: 0.1em 0 0.2em; }
+.cal-timeline {
+  position: relative;
+  padding: 0.1em 0 0.2em;
+  /* Five rows visible, then scroll inside the list. */
+  max-height: 32em;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-right: 0.2em;
+}
 .cal-timeline::before {
   content: '';
   position: absolute;
@@ -1375,6 +1383,8 @@ strong { font-weight: 700; }
   gap: 0.8em;
   align-items: start;
   margin-bottom: 0.5em;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 6em;
   animation: cal-tl-in 0.35s ease both;
   animation-delay: calc(var(--i, 0) * 45ms);
 }
@@ -1428,10 +1438,11 @@ strong { font-weight: 700; }
   gap: 0.5em;
   margin-bottom: 1.2em;
 }
-/* Events expanded for the selected grid day */
+/* Events expanded for the selected grid day (five-row scroll viewport) */
 .cal-selected-list {
-  max-height: 45vh;
+  max-height: 32em;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   padding-right: 0.2em;
 }
 .cal-selected-row { scroll-margin-top: 4em; }
@@ -1616,8 +1627,22 @@ strong { font-weight: 700; }
   color: var(--accent);
 }
 .cal-ev-body { flex: 1; min-width: 0; }
-.cal-ev-title { font-size: 0.95em; color: var(--text-heading); font-weight: 600; }
-.cal-ev-desc { font-size: 0.8em; color: var(--text-muted); margin-top: 0.12em; }
+.cal-ev-title {
+  font-size: 0.95em;
+  color: var(--text-heading);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cal-ev-desc {
+  font-size: 0.8em;
+  color: var(--text-muted);
+  margin-top: 0.12em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .cal-ev-greg { font-size: 0.78em; color: var(--text-muted); margin-top: 0.3em; font-variant-numeric: tabular-nums; }
 .cal-ev-past { opacity: 0.5; border-style: dashed; }
 .cal-ev-past .cal-ev-date {

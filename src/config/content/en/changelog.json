@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.21.1",
+        "date": "2026-12-15",
+        "changes": [
+          "Event lists in the calendar now scroll inside a five-row box instead of using Show more buttons; long event names and descriptions are shortened in the list (tap an event for the full text)."
+        ]
+      },
+      {
         "version": "5.21.0",
         "date": "2026-12-15",
         "changes": [
