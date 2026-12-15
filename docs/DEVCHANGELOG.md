@@ -4,6 +4,24 @@
 
 Maintain both changelogs together when work lands. Latest version at the top.
 
+## 5.21.0 — 2026-12-15
+
+### User-facing
+- **Calendar redesign (Draft 4)** — a today hero card, a this-week strip, the month grid with its Hijri/Gregorian switch, and one Upcoming/Past timeline with search above it.
+
+### Internal / docs
+- **`src/pages/Calendar.jsx`**
+  - Hero card derives today's Hijri date (`todayHijri`) and shows today's event count, else the next event with its `inDays` countdown; **View day** jumps to today (or the next occurrence) through the new `jumpToDay`.
+  - Week strip builds Sunday-first dates with `addDays` + `gregorianToHijri`; pills select a day and move the grid.
+  - `EventTimeline` replaces `EventAgenda` and `CollapsibleSection`: a month-grouped rail with per-item stagger, filter chips and 10-row paging; the Upcoming/Past segmented control (`range`) swaps the items.
+  - Search results moved out of the grid card to sit above the timeline; the next-event strip and the Today's Events section were removed.
+- **`src/styles.css`** — hero, week strip, timeline/rail and range-toggle styles; removed the next-strip, collapsible-header and agenda-group blocks.
+- **`src/config/strings/{en,hinglish}.json`** — new strings: viewDay, eventsToday, eventToday, thisWeek, upcomingShort, pastShort, eventRange.
+- **`docs/components.md`** updated for the new Calendar layout.
+- **Version bump** — `5.20.2` → `5.21.0`; public changelogs, DEVCHANGELOG, `package.json` and the About version card synchronized.
+
+---
+
 ## 5.20.2 — 2026-12-15
 
 ### User-facing

@@ -3,6 +3,15 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.21.0",
+        "date": "2026-12-15",
+        "changes": [
+          "The calendar page has a fresh layout: a today card with the Hijri and Gregorian date, a this-week strip to jump between days, the month grid, and one timeline for upcoming and past events.",
+          "Upcoming and Past events now share one timeline you switch between, instead of two stacked lists.",
+          "Search sits right above the event timeline it filters, and the next event is shown in the today card when nothing is scheduled today."
+        ]
+      },
+      {
         "version": "5.20.2",
         "date": "2026-12-15",
         "changes": [

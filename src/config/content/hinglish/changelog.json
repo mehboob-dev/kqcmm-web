@@ -3,6 +3,15 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.21.0",
+        "date": "2026-12-15",
+        "changes": [
+          "Calendar page ka naya look: aaj ka card Hijri aur Gregorian tareekh ke saath, is hafte ki strip dinon ke beech jane ke liye, month grid, aur aane wale aur guzre hue events ke liye ek hi timeline.",
+          "Aane wale aur guzre hue events ab ek hi timeline mein switch hote hain, do alag lists ki jagah.",
+          "Search ab usi timeline ke upar hai jise wo filter karta hai, aur aaj koi event na ho to next event aaj ke card mein dikhta hai."
+        ]
+      },
+      {
         "version": "5.20.2",
         "date": "2026-12-15",
         "changes": [
