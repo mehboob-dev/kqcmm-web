@@ -856,13 +856,13 @@ strong { font-weight: 700; }
 .cal-week {
   display: flex;
   align-items: stretch;
+  justify-content: center;
   gap: 0.2em;
   margin-bottom: 0.9em;
 }
 .cal-week-day {
   flex: 1 1 0;
   min-width: 0;
-  max-width: 3.2em;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -907,7 +907,6 @@ strong { font-weight: 700; }
 .cal-week-card {
   flex: 3.2 1 0;
   min-width: 0;
-  max-width: 12em;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -970,17 +969,16 @@ strong { font-weight: 700; }
   text-overflow: ellipsis;
 }
 .cal-week-card-dot { width: 0.5em; height: 0.5em; border-radius: 50%; background: #f0d590; flex-shrink: 0; }
-.cal-week-card-dow { display: none; }
 
-/* Very narrow phones: put the today card on its own row above the seven
-   day pills so nothing has to scroll or squeeze. */
-@media (max-width: 22em) {
+/* Phones: put the today card on its own row above the seven day pills so
+   the pills stay wide and nothing has to scroll or squeeze. */
+@media (max-width: 30em) {
   .cal-week { flex-wrap: wrap; row-gap: 0.3em; }
-  .cal-week-card { order: -1; flex: 1 1 100%; max-width: none; }
-  .cal-week-day { max-width: none; }
+  .cal-week-card { order: -1; flex: 1 1 100%; }
 }
-@media (min-width: 30em) {
-  .cal-week-card-dow { display: inline; }
+@media (min-width: 48em) {
+  .cal-week-day { font-size: 1.3em; }
+  .cal-week-card { font-size: 1.1em; }
 }
 
 /* Month grid card */

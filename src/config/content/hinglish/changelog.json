@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.25.4",
+        "date": "2026-12-15",
+        "changes": [
+          "Week strip ab phone par dinon ke pills ko chauda rakhti hai (aaj ka card unke upar apni row mein) aur desktop par poori width use karti hai, khaali jagah nahi chhodti."
+        ]
+      },
+      {
         "version": "5.25.3",
         "date": "2026-12-15",
         "changes": [

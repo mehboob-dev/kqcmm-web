@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.25.4",
+        "date": "2026-12-15",
+        "changes": [
+          "The week strip now keeps its day pills comfortably wide on phones (today's card gets its own row above them) and stretches across the full width on desktop instead of leaving empty space."
+        ]
+      },
+      {
         "version": "5.25.3",
         "date": "2026-12-15",
         "changes": [

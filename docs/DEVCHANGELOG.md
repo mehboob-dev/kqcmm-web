@@ -4,6 +4,18 @@
 
 Maintain both changelogs together when work lands. Latest version at the top.
 
+## 5.25.4 — 2026-12-15
+
+### User-facing
+- **Week strip on phones** — the today card takes its own full-width row (below 30em) and the seven day pills keep a comfortable width underneath.
+- **Week strip on desktop** — the pills and today card fill the full row instead of stopping at a fixed cap, so there is no blank space on the right; type scales up above 48em.
+
+### Internal / docs
+- **`src/styles.css`** — wrap breakpoint `22em` → `30em`; removed the `max-width` caps on pills/card; `justify-content: center`; `.cal-week-day`/`.cal-week-card` font sizes bumped at `min-width: 48em`; the today card's weekday suffix is no longer hidden.
+- **`docs/components.md`** updated. **Version bump** — `5.25.3` → `5.25.4`; public changelogs, DEVCHANGELOG, `package.json` and the About version card synchronized.
+
+---
+
 ## 5.25.3 — 2026-12-15
 
 ### User-facing
