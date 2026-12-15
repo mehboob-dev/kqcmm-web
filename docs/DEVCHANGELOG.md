@@ -4,6 +4,21 @@
 
 Maintain both changelogs together when work lands. Latest version at the top.
 
+## 5.22.0 — 2026-12-15
+
+### User-facing
+- **Calendar today card** — a moon-phase glyph and phase name for the Hijri day, and the Gregorian date moved from the corner into the main date block under the Hijri date.
+
+### Internal / docs
+- **`src/utils/hijriCalendar.js`** — new `SYNODIC_MONTH`, `MOON_PHASES` and `moonPhase(hijriDay)`: lunar age is `day + 1` (the crescent is ~2 days old on day 1), `fraction` runs 0 new → 0.25 first quarter → 0.5 full → 0.75 last quarter, and the phase name is the nearest eighth.
+- **`src/pages/Calendar.jsx`** — `Moon` renders the lit fraction as an SVG path (`moonLitPath`: outer limb on the lit side + elliptical terminator); `MOON_STRING_KEYS`/`MOON_FALLBACK` map phase ids to localized names; the hero's main block pairs the Hijri date with the Gregorian date.
+- **`src/styles.css`** — moon glyph, glow, float animation (reduced-motion aware) and the Gregorian line styles.
+- **`src/config/strings/{en,hinglish}.json`** — new `moonPhase` and eight `moon*` phase names.
+- **`scripts/test-hijri-calendar.mjs`** — 10 new assertions for `moonPhase` (crescent on day 1, quarters, full, new, monotonic fraction, null for NaN).
+- **`docs/components.md`** updated. **Version bump** — `5.21.2` → `5.22.0`; public changelogs, DEVCHANGELOG, `package.json` and the About version card synchronized.
+
+---
+
 ## 5.21.2 — 2026-12-15
 
 ### User-facing

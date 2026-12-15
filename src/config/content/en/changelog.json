@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.22.0",
+        "date": "2026-12-15",
+        "changes": [
+          "The Islamic calendar's today card now shows the moon phase for the Hijri day, and the Gregorian date is shown together with the Hijri date instead of in the corner."
+        ]
+      },
+      {
         "version": "5.21.2",
         "date": "2026-12-15",
         "changes": [

@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.22.0",
+        "date": "2026-12-15",
+        "changes": [
+          "Islamic calendar ke aaj wale card mein ab Hijri din ke hisaab se chaand ki avastha (moon phase) dikhti hai, aur Gregorian tareekh corner ki jagah Hijri tareekh ke saath dikhti hai."
+        ]
+      },
+      {
         "version": "5.21.2",
         "date": "2026-12-15",
         "changes": [

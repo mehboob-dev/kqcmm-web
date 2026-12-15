@@ -9,6 +9,7 @@ import { routeForPage } from '../config/pageRoutes'
 import {
   todayLocal,
   todayHijri,
+  moonPhase,
   enumerateOccurrences,
   nextOccurrence,
   localizedEvent,
@@ -89,6 +90,51 @@ function hijriViewFor(monthStarts, date) {
 // Grid-cell lookup key: an ISO date ("YYYY-MM-DD") shared by the event index
 // and the selected-day state.
 const dayOrdKey = (date) => formatISODate(date)
+
+// Moon phase for the today card: the lit portion as an SVG path (outer limb on
+// the lit side + elliptical terminator). `fraction` runs 0 (new) → 0.25 (first
+// quarter) → 0.5 (full) → 0.75 (last quarter) → 1 (new again).
+function moonLitPath(fraction) {
+  const r = 10
+  const angle = fraction * 2 * Math.PI
+  const waxing = fraction < 0.5
+  const rx = Math.abs(Math.cos(angle)) * r
+  const termX = Math.cos(angle) * r * (waxing ? 1 : -1)
+  const outerSweep = waxing ? 1 : 0
+  const termSweep = waxing ? (termX >= 0 ? 0 : 1) : (termX <= 0 ? 1 : 0)
+  return `M 0 ${-r} A ${r} ${r} 0 0 ${outerSweep} 0 ${r} A ${rx.toFixed(2)} ${r} 0 0 ${termSweep} 0 ${-r} Z`
+}
+
+// Phase names: strings keys per language, English fallbacks.
+const MOON_STRING_KEYS = {
+  new: 'moonNew',
+  'waxing-crescent': 'moonWaxingCrescent',
+  'first-quarter': 'moonFirstQuarter',
+  'waxing-gibbous': 'moonWaxingGibbous',
+  full: 'moonFull',
+  'waning-gibbous': 'moonWaningGibbous',
+  'last-quarter': 'moonLastQuarter',
+  'waning-crescent': 'moonWaningCrescent',
+}
+const MOON_FALLBACK = {
+  new: 'New Moon',
+  'waxing-crescent': 'Waxing Crescent',
+  'first-quarter': 'First Quarter',
+  'waxing-gibbous': 'Waxing Gibbous',
+  full: 'Full Moon',
+  'waning-gibbous': 'Waning Gibbous',
+  'last-quarter': 'Last Quarter',
+  'waning-crescent': 'Waning Crescent',
+}
+
+function Moon({ fraction }) {
+  return (
+    <svg className="cal-moon" viewBox="-11 -11 22 22" aria-hidden="true" focusable="false">
+      <circle className="cal-moon-shadow" r="10" />
+      <path className="cal-moon-lit" d={moonLitPath(fraction)} />
+    </svg>
+  )
+}
 
 // .ics export helpers (RFC 5545): all-day dates are YYYYMMDD, and text values
 // escape backslashes, semicolons, commas and newlines.
@@ -567,6 +613,8 @@ export default function Calendar() {
   const selectedEvents = selectedDay ? (eventByOrd.get(selectedDay) || []) : []
   const selectedDate = selectedDay ? parseISODate(selectedDay) : null
   const todayH = todayHijri(data.monthStarts)
+  const moon = todayH.ok ? moonPhase(todayH.hijriDay) : null
+  const moonLabel = moon ? (cal[MOON_STRING_KEYS[moon.phase]] || MOON_FALLBACK[moon.phase]) : ''
   const nextLabel = next ? localizedEvent(eventById(next.occurrence.id), lang, monthNames).label : ''
   const rangeItems = range === 'up' ? eventList : pastEvents
 
@@ -848,14 +896,28 @@ export default function Calendar() {
       <section className="cal-hero" aria-label={cal.todayLabel || 'Today'}>
         <div className="cal-hero-row">
           <span className="cal-hero-chip">{cal.todayLabel || 'Today'}</span>
-          <span className="cal-hero-greg">{formatDisplayDate(today, lang)}</span>
         </div>
-        <div className="cal-hero-hijri">
-          {todayH.ok
-            ? <><span className="cal-hero-day">{todayH.hijriDay}</span>{monthNames[todayH.hijriMonth - 1] || todayH.hijriMonth}</>
-            : <span className="cal-hero-day">—</span>}
+        <div className="cal-hero-main">
+          <div className="cal-hero-date">
+            <div className="cal-hero-hijri">
+              {todayH.ok
+                ? <><span className="cal-hero-day">{todayH.hijriDay}</span>{monthNames[todayH.hijriMonth - 1] || todayH.hijriMonth}</>
+                : <span className="cal-hero-day">—</span>}
+            </div>
+            <div className="cal-hero-year">{todayH.ok ? `${todayH.hijriYear} AH` : ''}</div>
+            <div className="cal-hero-greg">{formatDisplayDate(today, lang)}</div>
+          </div>
+          {moon && (
+            <div
+              className="cal-hero-moon"
+              role="img"
+              aria-label={`${cal.moonPhase || 'Moon phase'}: ${moonLabel}`}
+            >
+              <Moon fraction={moon.fraction} />
+              <span className="cal-hero-moon-name" aria-hidden="true">{moonLabel}</span>
+            </div>
+          )}
         </div>
-        <div className="cal-hero-year">{todayH.ok ? `${todayH.hijriYear} AH` : ''}</div>
         <div className="cal-hero-foot">
           <span className="cal-hero-dot" aria-hidden="true" />
           <span className="cal-hero-count">

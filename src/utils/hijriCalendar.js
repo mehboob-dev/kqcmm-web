@@ -224,6 +224,33 @@ export function todayHijri(monthStarts) {
   return gregorianToHijri(todayLocal(), monthStarts)
 }
 
+// ---------- moon phase ----------
+
+/** Mean length of a synodic (lunar) month in days. */
+export const SYNODIC_MONTH = 29.530588853
+
+/** The eight named phases in cycle order, starting from the new moon. */
+export const MOON_PHASES = [
+  'new', 'waxing-crescent', 'first-quarter', 'waxing-gibbous',
+  'full', 'waning-gibbous', 'last-quarter', 'waning-crescent',
+]
+
+/**
+ * Position of a Hijri day within the lunar cycle.
+ *
+ * A Hijri month begins with the first sighting of the crescent, roughly two
+ * days after the astronomical new moon, so day 1 has a lunar age of `day + 1`.
+ * Returns `{ fraction, phase }` where `fraction` is 0 at the new moon, 0.25 at
+ * the first quarter, 0.5 at the full moon and 0.75 at the last quarter, and
+ * `phase` is one of MOON_PHASES. Returns null for a non-numeric day.
+ */
+export function moonPhase(hijriDay) {
+  if (!Number.isFinite(hijriDay)) return null
+  const age = ((((hijriDay + 1) % SYNODIC_MONTH) + SYNODIC_MONTH) % SYNODIC_MONTH)
+  const fraction = age / SYNODIC_MONTH
+  return { fraction, phase: MOON_PHASES[Math.round(fraction * 8) % 8] }
+}
+
 // ---------- event mapping ----------
 
 /**

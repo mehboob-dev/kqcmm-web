@@ -15,6 +15,8 @@ import {
   validateCalendarConfig,
   gregorianToHijri,
   todayHijri,
+  moonPhase,
+  MOON_PHASES,
   enumerateOccurrences,
   localizedEvent,
   hijriLabel,
@@ -123,6 +125,20 @@ eq(h4.hijriDay, 5, 'h4 is Muharram 5')
 // Date beyond 30 days from start (no boundary) -> unavailable (can't be valid day)
 const h5 = gregorianToHijri(parseISODate('2026-08-01'), missingNext.monthStarts)
 assert(!h5.ok, 'date >30 days from start without boundary is unavailable')
+
+console.log('--- moon phase ---')
+// Day 1 is the visible crescent (~2 days old), mid-month the full moon,
+// the last days the new moon again.
+eq(moonPhase(1).phase, 'waxing-crescent', 'day 1 is the waxing crescent')
+eq(moonPhase(8).phase, 'first-quarter', 'day 8 is the first quarter')
+eq(moonPhase(15).phase, 'full', 'day 15 is the full moon')
+eq(moonPhase(22).phase, 'last-quarter', 'day 22 is the last quarter')
+eq(moonPhase(29).phase, 'new', 'day 29 is the new moon')
+assert(moonPhase(15).fraction > 0.45 && moonPhase(15).fraction < 0.55, 'day 15 sits near the middle of the cycle')
+assert(moonPhase(1).fraction > 0 && moonPhase(1).fraction < 0.125, 'day 1 sits in the first eighth (a crescent, not new)')
+assert(moonPhase(20).fraction > moonPhase(10).fraction, 'fraction grows with the day (before wrapping)')
+eq(MOON_PHASES.length, 8, 'eight named phases')
+eq(moonPhase(NaN), null, 'non-numeric day returns null')
 
 console.log('--- event mapping: fixed ---')
 const occs = enumerateOccurrences(baseConfig)

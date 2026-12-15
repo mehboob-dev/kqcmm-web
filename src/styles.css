@@ -676,7 +676,7 @@ strong { font-weight: 700; }
   background: rgba(255, 255, 255, 0.16);
   border: 1px solid rgba(255, 255, 255, 0.22);
 }
-.cal-hero-greg { font-size: 0.75em; color: rgba(255, 255, 255, 0.8); }
+.cal-hero-greg { margin-top: 0.4em; font-size: 0.8em; color: rgba(255, 255, 255, 0.85); }
 .cal-hero-hijri { position: relative; margin-top: 0.65em; font-size: 1.25em; font-weight: 700; }
 .cal-hero-day { font-size: 2em; font-weight: 800; line-height: 1; margin-right: 0.2em; letter-spacing: -0.02em; }
 .cal-hero-year { font-size: 0.75em; color: rgba(255, 255, 255, 0.75); margin-top: 0.2em; letter-spacing: 0.04em; }
@@ -698,6 +698,48 @@ strong { font-weight: 700; }
   transition: background 0.2s ease;
 }
 .cal-hero-more:hover { background: rgba(255, 255, 255, 0.26); }
+
+/* Moon phase in the today card */
+.cal-hero-main {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8em;
+}
+.cal-hero-date { min-width: 0; }
+.cal-hero-moon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35em;
+  margin-top: 0.5em;
+  flex-shrink: 0;
+  animation: cal-moon-float 5.5s ease-in-out infinite;
+}
+.cal-moon { width: 2.6em; height: 2.6em; overflow: visible; }
+.cal-moon-shadow {
+  fill: rgba(8, 16, 12, 0.3);
+  stroke: rgba(255, 255, 255, 0.32);
+  stroke-width: 0.5;
+}
+.cal-moon-lit {
+  fill: #ffd88a;
+  filter: drop-shadow(0 0 0.3em rgba(255, 216, 138, 0.6));
+}
+.cal-hero-moon-name {
+  font-size: 0.62em;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.85);
+  white-space: nowrap;
+}
+@keyframes cal-moon-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-0.15em); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cal-hero-moon { animation: none; }
+}
 
 /* Date strip (this week) */
 .cal-week {
