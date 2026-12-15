@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.25.0",
+        "date": "2026-12-15",
+        "changes": [
+          "Calendar ki week strip ka naya look: aaj ka din ek bada card hai jisme poori Hijri tareekh aur events count dikhte hain, aur baaki dinon par Gregorian aur Hijri dono din numbers hain."
+        ]
+      },
+      {
         "version": "5.24.0",
         "date": "2026-12-15",
         "changes": [

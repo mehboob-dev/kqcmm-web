@@ -54,6 +54,8 @@
     "moonWaningCrescent": "Aakhri hilal",
     "eventsToday": "Aaj {n} events",
     "eventToday": "Aaj 1 event",
+    "eventsShort": "{n} events",
+    "eventShort": "1 event",
     "thisWeek": "Is hafte",
     "upcomingShort": "Aane Wale",
     "pastShort": "Guzre Hue",

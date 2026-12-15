@@ -4,6 +4,20 @@
 
 Maintain both changelogs together when work lands. Latest version at the top.
 
+## 5.25.0 — 2026-12-15
+
+### User-facing
+- **Calendar week strip** — redesigned: the today pill expands into a filled card with the full Hijri date and event count, the other days show their weekday initial with both Gregorian and Hijri day numbers, and the strip scrolls sideways on narrow screens.
+- **Calendar hero** — tightened the vertical spacing and stretched the moon panel to the date block's height so the card reads less empty.
+
+### Internal / docs
+- **`src/pages/Calendar.jsx`** — the week strip renders a `.cal-week-card` for today (Today · weekday, `formatDayMonth` badge, Hijri day + month, short event count from `eventsShort`/`eventShort` or the `inDays` countdown) and `.cal-week-day` pills for the rest; aria-labels carry both calendars.
+- **`src/styles.css`** — new flex-based strip (horizontal overflow, hidden scrollbar), expanded today card, compact day pills, and the hero spacing/moon stretch adjustments.
+- **`src/config/strings/{en,hinglish}.json`** — new `eventsShort` and `eventShort` strings.
+- **`docs/components.md`** updated. **Version bump** — `5.24.0` → `5.25.0`; public changelogs, DEVCHANGELOG, `package.json` and the About version card synchronized.
+
+---
+
 ## 5.24.0 — 2026-12-15
 
 ### User-facing

@@ -670,7 +670,7 @@ strong { font-weight: 700; }
 .cal-hero-top {
   position: relative;
   display: flex;
-  align-items: flex-start;
+  align-items: stretch;
   justify-content: space-between;
   gap: 0.6em;
 }
@@ -763,7 +763,7 @@ strong { font-weight: 700; }
   display: flex;
   align-items: center;
   gap: 0.5em;
-  margin-top: 0.8em;
+  margin-top: 0.6em;
 }
 .cal-hero-events {
   display: inline-flex;
@@ -828,46 +828,122 @@ strong { font-weight: 700; }
 
 /* Date strip (this week) */
 .cal-week {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 0.3em;
+  display: flex;
+  align-items: stretch;
+  gap: 0.25em;
   margin-bottom: 0.9em;
+  padding-bottom: 0.15em;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
+.cal-week::-webkit-scrollbar { display: none; }
 .cal-week-day {
+  flex: 0 0 1.9em;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.15em;
-  padding: 0.45em 0.1em 0.4em;
+  justify-content: space-between;
+  gap: 0.2em;
+  min-height: 4.8em;
+  padding: 0.6em 0.1em 0.5em;
   font: inherit;
-  font-size: 0.62em;
+  font-size: 1em;
   color: var(--text-muted);
   background: var(--bg-card);
-  border: 1px solid transparent;
-  border-radius: 0.85em;
+  border: 1px solid var(--border);
+  border-radius: 1.3em;
   cursor: pointer;
   box-shadow: 0 0.1em 0.35em rgba(0, 0, 0, 0.04);
   transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
-.cal-week-dow { line-height: 1; }
-.cal-week-day b { font-size: 1.25em; color: var(--text); font-weight: 700; line-height: 1; }
+.cal-week-dow { font-size: 0.55em; line-height: 1; letter-spacing: 0.04em; text-transform: uppercase; }
+.cal-week-day b {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.05em;
+  color: var(--text);
+  font-weight: 700;
+  line-height: 1;
+}
 .cal-week-hijri {
   max-width: 100%;
   padding: 0 0.2em;
-  font-size: 0.74em;
-  line-height: 1.15;
+  font-size: 0.5em;
+  line-height: 1;
   color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .cal-week-day:hover { border-color: var(--accent); }
-.cal-week-day.is-today { background: var(--accent); border-color: var(--accent); color: rgba(255, 255, 255, 0.85); }
-.cal-week-day.is-today b { color: #fff; }
-.cal-week-day.is-today .cal-week-hijri { color: rgba(255, 255, 255, 0.78); }
-.cal-week-day.is-selected:not(.is-today) { border-color: var(--accent); color: var(--accent); }
-.cal-week-day.is-selected:not(.is-today) b { color: var(--accent); }
-.cal-week-day.is-selected:not(.is-today) .cal-week-hijri { color: var(--accent); }
+.cal-week-day.is-selected { border-color: var(--accent); background: var(--accent-bg); }
+.cal-week-day.is-selected b { color: var(--accent); }
+.cal-week-day.is-selected .cal-week-hijri { color: var(--accent); }
+
+/* The today pill expands into a filled card with the full date + events */
+.cal-week-card {
+  flex: 1 0 6.9em;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.25em;
+  min-height: 4.8em;
+  padding: 0.55em 0.6em;
+  font: inherit;
+  font-size: 1em;
+  text-align: left;
+  color: #fff8e2;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 1.3em;
+  cursor: pointer;
+  box-shadow: 0 0.35em 0.9em rgba(0, 0, 0, 0.12);
+  transition: filter 0.2s ease, transform 0.2s ease;
+}
+.cal-week-card:hover { filter: brightness(1.05); }
+.cal-week-card:active { transform: scale(0.99); }
+.cal-week-card-top { display: flex; align-items: center; justify-content: space-between; gap: 0.4em; }
+.cal-week-card-today {
+  font-size: 0.52em;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cal-week-card-date {
+  flex-shrink: 0;
+  padding: 0.25em 0.45em;
+  border-radius: 0.7em;
+  background: rgba(0, 0, 0, 0.2);
+  font-size: 0.46em;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #fff8e2;
+}
+.cal-week-card-hijri {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25em;
+  min-width: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  line-height: 1.05;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.cal-week-card-hijri b { font-size: 1.25em; font-weight: 700; }
+.cal-week-card-hijri span { font-size: 0.78em; opacity: 0.92; overflow: hidden; text-overflow: ellipsis; }
+.cal-week-card-events {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  font-size: 0.52em;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cal-week-card-dot { width: 0.5em; height: 0.5em; border-radius: 50%; background: #f0d590; flex-shrink: 0; }
 
 /* Month grid card */
 .cal-grid-card {
@@ -1317,7 +1393,8 @@ strong { font-weight: 700; }
 .cal-selected-close:focus-visible,
 .cal-hero-more:focus-visible,
 .cal-hero-share:focus-visible,
-.cal-week-day:focus-visible {
+.cal-week-day:focus-visible,
+.cal-week-card:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }

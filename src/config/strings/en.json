@@ -54,6 +54,8 @@
     "moonWaningCrescent": "Waning Crescent",
     "eventsToday": "{n} events today",
     "eventToday": "1 event today",
+    "eventsShort": "{n} events",
+    "eventShort": "1 event",
     "thisWeek": "This week",
     "upcomingShort": "Upcoming",
     "pastShort": "Past",

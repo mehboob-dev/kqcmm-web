@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.25.0",
+        "date": "2026-12-15",
+        "changes": [
+          "The calendar week strip has a new look: today is an expanded card with the full Hijri date and event count, and the other days show both their Gregorian and Hijri day numbers."
+        ]
+      },
+      {
         "version": "5.24.0",
         "date": "2026-12-15",
         "changes": [

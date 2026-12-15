@@ -1031,27 +1031,65 @@ export default function Calendar() {
         </div>
       </section>
 
-      {/* DATE STRIP — this week, Sunday-first; taps select that day */}
+      {/* DATE STRIP — this week, Sunday-first; the today card expands, taps select that day */}
       {weekDays.length > 0 && (
         <section className="cal-week" aria-label={cal.thisWeek || 'This week'}>
           {weekDays.map((day, i) => {
             const isToday = day.iso === todayStr
             const isSelected = day.iso === selectedDay
+            const dow = weekdayLabels(lang)[i] || ''
+            const hijriText = day.hijri
+              ? hijriLabel(day.hijri.hijriYear, day.hijri.hijriMonth, day.hijri.hijriDay, monthNames, lang)
+              : ''
+            const ariaLabel = `${formatDisplayDate(day.date, lang)}${hijriText ? ` · ${hijriText}` : ''}`
+            if (isToday) {
+              const stripEvents = todayEvents.length > 0
+                ? (todayEvents.length === 1
+                    ? (cal.eventShort || '1 event')
+                    : (cal.eventsShort || '{n} events').replace('{n}', todayEvents.length))
+                : next
+                  ? (cal.inDays || 'in {n} days').replace('{n}', next.daysUntil)
+                  : ''
+              return (
+                <button
+                  key={day.iso}
+                  type="button"
+                  className="cal-week-card"
+                  onClick={() => jumpToDay(day.date)}
+                  aria-pressed={isSelected}
+                  aria-current="date"
+                  aria-label={ariaLabel}
+                >
+                  <span className="cal-week-card-top">
+                    <span className="cal-week-card-today">{cal.todayLabel || 'Today'} · {dow}</span>
+                    <span className="cal-week-card-date">{formatDayMonth(day.date, lang)}</span>
+                  </span>
+                  <span className="cal-week-card-hijri">
+                    {day.hijri
+                      ? <><b>{day.hijri.hijriDay}</b><span>{monthNames[day.hijri.hijriMonth - 1] || ''}</span></>
+                      : <b>{day.date.d}</b>}
+                  </span>
+                  {stripEvents && (
+                    <span className="cal-week-card-events">
+                      <span className="cal-week-card-dot" aria-hidden="true" />
+                      {stripEvents}
+                    </span>
+                  )}
+                </button>
+              )
+            }
             return (
               <button
                 key={day.iso}
                 type="button"
-                className={'cal-week-day' + (isToday ? ' is-today' : '') + (isSelected ? ' is-selected' : '')}
+                className={'cal-week-day' + (isSelected ? ' is-selected' : '')}
                 onClick={() => jumpToDay(day.date)}
                 aria-pressed={isSelected}
-                aria-current={isToday ? 'date' : undefined}
-                aria-label={`${formatDisplayDate(day.date, lang)}${day.hijri ? ` · ${hijriLabel(day.hijri.hijriYear, day.hijri.hijriMonth, day.hijri.hijriDay, monthNames, lang)}` : ''}`}
+                aria-label={ariaLabel}
               >
-                <span className="cal-week-dow">{weekdayLabels(lang)[i]}</span>
+                <span className="cal-week-dow">{dow.charAt(0)}</span>
                 <b>{day.date.d}</b>
-                {day.hijri && (
-                  <span className="cal-week-hijri">{day.hijri.hijriDay} {monthNamesShort[day.hijri.hijriMonth - 1] || ''}</span>
-                )}
+                <span className="cal-week-hijri">{day.hijri ? day.hijri.hijriDay : ''}</span>
               </button>
             )
           })}
