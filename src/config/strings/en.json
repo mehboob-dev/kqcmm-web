@@ -86,6 +86,8 @@
     "searchResultsMore": "Showing first {n} of {total} matches",
     "addToCalendar": "Add to calendar",
     "shareEvent": "Share",
+    "shareImage": "Share as image",
+    "imageSaved": "Image saved",
     "copied": "Copied",
     "shareUnavailable": "Sharing not available",
     "hijriMode": "Hijri",

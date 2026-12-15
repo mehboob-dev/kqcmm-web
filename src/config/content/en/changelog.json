@@ -3,6 +3,15 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.24.0",
+        "date": "2026-12-15",
+        "changes": [
+          "The Islamic calendar's today card now follows your theme colour, has a larger moon panel, and a share button that sends the card as an image.",
+          "The week strip now shows the Hijri date under each Gregorian day.",
+          "Settings has a new Auto theme option that switches to a random theme colour every five minutes."
+        ]
+      },
+      {
         "version": "5.23.0",
         "date": "2026-12-15",
         "changes": [

@@ -89,7 +89,7 @@ function OptionRow({ label, options, value, onChange }) {
 
 export default function SettingsPopup({ strings, onClose, onReplayTour }) {
   const { lang, changeLang, languages } = useLanguage()
-  const { theme, changeTheme, themes } = useTheme()
+  const { themeSelection, changeTheme, themes } = useTheme()
   const { fontFamily, fontSize, changeFontFamily, changeFontSize, fontFamilies, fontSizes } = useFont()
   const { slideMode, toggleSlideMode } = useView()
 
@@ -164,7 +164,22 @@ export default function SettingsPopup({ strings, onClose, onReplayTour }) {
         {/* Theme */}
         <div className="card" style={{ padding: 14, marginBottom: 12 }}>
           <div className="card-title" style={{ marginBottom: 8, color: 'var(--accent)', fontSize: 13 }}>{strings.settings.theme}</div>
-          <OptionRow label="" options={themes} value={theme} onChange={changeTheme} />
+          <OptionRow
+            label=""
+            options={[
+              {
+                id: 'auto',
+                label: 'Auto',
+                swatch: {
+                  bg: 'conic-gradient(#4a6cf7, #2e7d32, #b8860b, #c2185b, #0f766e, #4a6cf7)',
+                  accent: 'transparent',
+                },
+              },
+              ...themes,
+            ]}
+            value={themeSelection}
+            onChange={changeTheme}
+          />
         </div>
 
         {/* Font Family */}

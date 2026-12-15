@@ -4,6 +4,24 @@
 
 Maintain both changelogs together when work lands. Latest version at the top.
 
+## 5.24.0 — 2026-12-15
+
+### User-facing
+- **Calendar today card** — the card now follows the active theme colour, the moon panel is larger, and a share button sends the card as an image.
+- **Calendar week strip** — each day shows the Gregorian day number with the Hijri day and short month beneath it.
+- **Auto theme** — a new first option in the Settings theme picker switches to a random theme every five minutes.
+
+### Internal / docs
+- **`src/pages/Calendar.jsx`** — hero background is accent-driven; share-as-image handler renders the card to a canvas and shares a PNG through the Web Share API when files are supported, otherwise downloads it; the week strip now renders both calendars and a combined `aria-label`.
+- **`src/utils/heroImage.js`** (new) — dependency-free canvas renderer for the share card (themed gradient, star pattern, chip/date/moon/footer), with text fitting and the live moon path.
+- **`src/context/ThemeContext.jsx`** — auto mode: `AUTO_THEME`/`AUTO_THEME_INTERVAL` (5 min), random rotation that never repeats the current theme, `themeSelection` exposed for the picker, persisted as `auto` so it resumes after reload; manual picks stop it.
+- **`src/components/SettingsPopup.jsx`** — Auto swatch (conic-gradient preview) prepended to the theme options.
+- **`src/styles.css`** — hero colours derived from `var(--accent)` (so every theme recolours it), larger moon glyph, share button, week-strip Hijri line.
+- **`src/config/strings/{en,hinglish}.json`** — new `shareImage` and `imageSaved` strings.
+- **`docs/components.md`** updated. **Version bump** — `5.23.0` → `5.24.0`; public changelogs, DEVCHANGELOG, `package.json` and the About version card synchronized.
+
+---
+
 ## 5.23.0 — 2026-12-15
 
 ### User-facing

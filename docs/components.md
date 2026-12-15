@@ -359,8 +359,8 @@ Hijri Islamic calendar page — a full navigable calendar, not a static list.
 **File:** `src/pages/Calendar.jsx`
 
 ### Behaviour
-- **Today hero card:** the serif Hijri day + month, a cream **Today** chip with the Hijri year, and the Gregorian date beneath them. A translucent moon panel on the right shows the moon-phase glyph for the Hijri day (`moonPhase`: lit fraction drawn as an SVG path, phase name from `calendar.moon*` strings) with the illuminated percentage (`calendar.illuminated`). The footer pairs today's event count in a pill (or, when nothing falls today, the next event's label with its "in N days" countdown, or the no-upcoming message) with a cream **View day** action that jumps the grid to today (or to the next occurrence's day) and selects it. `todayHijri` supplies the date; the countdown reuses `nextOccurrence`.
-- **This-week strip:** seven Sunday-first pills under the hero, each showing its Hijri day number (Gregorian day as fallback when unmapped). Tapping one moves the grid to that day's month in the active view mode and selects the day (`jumpToDay`).
+- **Today hero card:** the serif Hijri day + month, a cream **Today** chip with the Hijri year, and the Gregorian date beneath them. A translucent moon panel on the right shows the moon-phase glyph for the Hijri day (`moonPhase`: lit fraction drawn as an SVG path, phase name from `calendar.moon*` strings) with the illuminated percentage (`calendar.illuminated`). The footer pairs today's event count in a pill (or, when nothing falls today, the next event's label with its "in N days" countdown, or the no-upcoming message) with a **share-as-image** button and a cream **View day** action that jumps the grid to today (or to the next occurrence's day) and selects it. Sharing redraws the card on a canvas (`src/utils/heroImage.js`, themed with the active accent), then uses the Web Share API with a PNG file where supported and downloads the image otherwise. `todayHijri` supplies the date; the countdown reuses `nextOccurrence`.
+- **This-week strip:** seven Sunday-first pills under the hero, each showing the weekday, the Gregorian day number and the Hijri day with its short month beneath (Hijri omitted when unmapped). Tapping one moves the grid to that day's month in the active view mode and selects the day (`jumpToDay`).
 - **Month grid card:** a weekday-aligned grid of the current month with event dots on event days and today's cell highlighted. Each cell shows the primary day number plus a mapped sub-date (Hijri day + Gregorian date in Hijri view; Gregorian day + short Hijri month/day in Gregorian view). Event dots are capped at `GRID_MAX_DOTS = 3` per cell with a `+N` marker (busy days can hold ~27 events). Days with events are **interactive**: selecting one expands that day's events below the grid (with a close control); the selection is dropped when it leaves the visible grid. Every cell carries an `aria-label` with its full date (plus an event count when it has events), and the dot markers are `aria-hidden`. The grid is an **ARIA grid** (`role="grid"` labelled with the month, real week `role="row"` elements, `role="gridcell"` days) with a **roving tabindex**: Arrow keys move by day/week, Home/End jump to the first/last day, Enter/Space toggles an event day, and today is `aria-current="date"`. Month changes are announced through an `sr-only` `aria-live` region.
 - **Loading & errors:** initial load renders a shimmering skeleton card (nav, toggle, 35 cells) with the loading text as a screen-reader status; a failed load renders an alert with a **Try again** button backed by `usePageContent`'s `retry`. Both the skeleton shimmer and the grid fade-in respect `prefers-reduced-motion`.
 - **Deep links:** the selected day is mirrored into `?date=YYYY-MM-DD` (`useSearchParams`, replace mode) and restored on load, opening the containing month in the active view; Share sends that URL.
@@ -618,12 +618,13 @@ Handles **master-child card sections** where content is split into sub-cards usi
 ## Context Providers
 
 ### ThemeContext.jsx
-- State: `theme`, `changeTheme`, `themes`
-- Persistence: localStorage key `kqcmm_theme`
+- State: `theme` (applied theme), `themeSelection` (`auto` while auto-rotating, otherwise the applied id), `changeTheme`, `themes`
+- Persistence: localStorage key `kqcmm_theme` (`auto` is stored while auto-rotating)
 - Default: `green`
 - Sets `data-theme` attribute on `<html>`
 - Themes: light, dark, sepia, green, rose, indigo, teal, gold, silver, beige, amber, oled
 - Each theme entry carries a `swatch: { bg, accent }` used by the Settings picker circles
+- **Auto** (first picker option): keeps the current theme for five minutes (`AUTO_THEME_INTERVAL`), then switches to a random other theme; the rotation resumes after a reload and stops as soon as a specific theme is chosen
 
 ### LanguageContext.jsx
 - State: `lang`, `changeLang`, `languages`, `current`

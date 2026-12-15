@@ -3,6 +3,15 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.24.0",
+        "date": "2026-12-15",
+        "changes": [
+          "Islamic calendar ka aaj wala card ab aapke theme ka rang leta hai, moon panel bada hai, aur share button se card image ke roop mein bhej sakte hain.",
+          "Week strip mein ab har Gregorian din ke neeche Hijri tareekh bhi dikhti hai.",
+          "Settings mein naya Auto theme option hai jo har paanch minute mein ek random theme rang chunta hai."
+        ]
+      },
+      {
         "version": "5.23.0",
         "date": "2026-12-15",
         "changes": [

@@ -1,8 +1,10 @@
 import SeoHead from '../components/SeoHead'
+import Icon from '../components/FontAwesome'
 import { useSearchParams } from 'react-router-dom'
 import { useState, useEffect, useMemo, useRef, useCallback, useDeferredValue, memo } from 'react'
 import { useLanguage } from '../context/LanguageContext'
 import { trackCalendarNav, trackCalendarToggle, trackCalendarEvent } from '../utils/analytics'
+import { drawHeroImage } from '../utils/heroImage'
 import { loadStrings } from '../config/strings'
 import { usePageContent } from '../config/content'
 import { routeForPage } from '../config/pageRoutes'
@@ -280,6 +282,7 @@ export default function Calendar() {
   // occurrence open in the detail sheet (null = closed) + share feedback
   const [detail, setDetail] = useState(null)
   const [shareStatus, setShareStatus] = useState('')
+  const [heroShareStatus, setHeroShareStatus] = useState('')
   // touch origin for horizontal swipe navigation on the day grid
   const touchStart = useRef(null)
   // roving tabindex: index (into grid.cells) of the single focusable day
@@ -617,6 +620,13 @@ export default function Calendar() {
   const moonLabel = moon ? (cal[MOON_STRING_KEYS[moon.phase]] || MOON_FALLBACK[moon.phase]) : ''
   const moonIllum = moon ? Math.round(moon.illumination * 100) : 0
   const nextLabel = next ? localizedEvent(eventById(next.occurrence.id), lang, monthNames).label : ''
+  const eventsText = todayEvents.length > 0
+    ? (todayEvents.length === 1
+        ? (cal.eventToday || '1 event today')
+        : (cal.eventsToday || '{n} events today').replace('{n}', todayEvents.length))
+    : next
+      ? `${cal.nextEvent || 'Next Event'}: ${nextLabel} · ${(cal.inDays || 'in {n} days').replace('{n}', next.daysUntil)}`
+      : (cal.noUpcoming || 'No upcoming events scheduled')
   const rangeItems = range === 'up' ? eventList : pastEvents
 
   const currentMonth = viewMode === 'gregorian'
@@ -675,6 +685,62 @@ export default function Calendar() {
   const heroAction = () => {
     if (todayEvents.length) jumpToDay(today)
     else if (next?.occurrence?.gregorianStart) jumpToDay(next.occurrence.gregorianStart)
+  }
+
+  // Share the today card as a PNG: native file share where supported,
+  // otherwise download the image.
+  const shareHeroImage = async () => {
+    try {
+      const heroStyle = getComputedStyle(document.querySelector('.cal-hero') || document.documentElement)
+      const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#2e7d32'
+      const canvas = document.createElement('canvas')
+      drawHeroImage(canvas, {
+        accent,
+        fontFamily: heroStyle.fontFamily,
+        todayLabel: cal.todayLabel || 'Today',
+        hijriDay: todayH.ok ? todayH.hijriDay : null,
+        hijriMonthName: todayH.ok ? (monthNames[todayH.hijriMonth - 1] || '') : '',
+        hijriYear: todayH.ok ? todayH.hijriYear : null,
+        gregorianText: formatDisplayDate(today, lang),
+        moonPath: moon ? moonLitPath(moon.fraction) : null,
+        moonPhaseLabel: moonLabel,
+        illumination: moon ? moonIllum : null,
+        eventsText,
+        viewDayText: cal.viewDay || 'View day',
+      })
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'))
+      if (!blob) throw new Error('Canvas export failed')
+      const file = new File([blob], `kqcmm-${todayStr}.png`, { type: 'image/png' })
+      if (navigator.share && navigator.canShare?.({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title,
+            text: todayH.ok
+              ? `${todayH.hijriDay} ${monthNames[todayH.hijriMonth - 1] || ''} ${todayH.hijriYear} AH · ${formatDisplayDate(today, lang)}`
+              : formatDisplayDate(today, lang),
+          })
+          trackCalendarEvent('share-image', 'today')
+          return
+        } catch (err) {
+          if (err?.name === 'AbortError') return
+        }
+      }
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = file.name
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
+      trackCalendarEvent('share-image', 'today')
+      setHeroShareStatus('saved')
+      setTimeout(() => setHeroShareStatus(''), 2500)
+    } catch {
+      setHeroShareStatus('error')
+      setTimeout(() => setHeroShareStatus(''), 2500)
+    }
   }
 
   // Month picker: the header opens a 12-month panel with its own year stepper.
@@ -936,16 +1002,17 @@ export default function Calendar() {
         <div className="cal-hero-foot">
           <span className="cal-hero-events">
             <span className="cal-hero-dot" aria-hidden="true" />
-            <span className="cal-hero-count">
-              {todayEvents.length > 0
-                ? (todayEvents.length === 1
-                    ? (cal.eventToday || '1 event today')
-                    : (cal.eventsToday || '{n} events today').replace('{n}', todayEvents.length))
-                : next
-                  ? `${cal.nextEvent || 'Next Event'}: ${nextLabel} · ${(cal.inDays || 'in {n} days').replace('{n}', next.daysUntil)}`
-                  : (cal.noUpcoming || 'No upcoming events scheduled')}
-            </span>
+            <span className="cal-hero-count">{eventsText}</span>
           </span>
+          <button
+            type="button"
+            className="cal-hero-share"
+            onClick={shareHeroImage}
+            aria-label={cal.shareImage || 'Share as image'}
+            title={cal.shareImage || 'Share as image'}
+          >
+            <Icon name={heroShareStatus === 'saved' ? 'faCheck' : heroShareStatus === 'error' ? 'faXmark' : 'faShareNodes'} />
+          </button>
           {(todayEvents.length > 0 || next) && (
             <button type="button" className="cal-hero-more" onClick={heroAction}>
               {cal.viewDay || 'View day'}
@@ -954,6 +1021,13 @@ export default function Calendar() {
               </svg>
             </button>
           )}
+          <span className="sr-only" role="status">
+            {heroShareStatus === 'saved'
+              ? (cal.imageSaved || 'Image saved')
+              : heroShareStatus === 'error'
+                ? (cal.shareUnavailable || 'Sharing not available')
+                : ''}
+          </span>
         </div>
       </section>
 
@@ -971,10 +1045,13 @@ export default function Calendar() {
                 onClick={() => jumpToDay(day.date)}
                 aria-pressed={isSelected}
                 aria-current={isToday ? 'date' : undefined}
-                aria-label={formatDisplayDate(day.date, lang)}
+                aria-label={`${formatDisplayDate(day.date, lang)}${day.hijri ? ` · ${hijriLabel(day.hijri.hijriYear, day.hijri.hijriMonth, day.hijri.hijriDay, monthNames, lang)}` : ''}`}
               >
-                <span>{weekdayLabels(lang)[i]}</span>
-                <b>{day.hijri ? day.hijri.hijriDay : day.date.d}</b>
+                <span className="cal-week-dow">{weekdayLabels(lang)[i]}</span>
+                <b>{day.date.d}</b>
+                {day.hijri && (
+                  <span className="cal-week-hijri">{day.hijri.hijriDay} {monthNamesShort[day.hijri.hijriMonth - 1] || ''}</span>
+                )}
               </button>
             )
           })}

@@ -86,6 +86,8 @@
     "searchResultsMore": "Pehle {n} of {total} results",
     "addToCalendar": "Calendar mein add karein",
     "shareEvent": "Share karein",
+    "shareImage": "Image share karein",
+    "imageSaved": "Image save ho gayi",
     "copied": "Copy ho gaya",
     "shareUnavailable": "Share nahi ho paya",
     "hijriMode": "Hijri",
