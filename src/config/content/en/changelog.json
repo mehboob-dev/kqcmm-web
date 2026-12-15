@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.20.2",
+        "date": "2026-12-15",
+        "changes": [
+          "Calendar event lists now show 10 events at a time with a Show more button, so the page stays short and easy to scroll on a phone."
+        ]
+      },
+      {
         "version": "5.20.1",
         "date": "2026-12-15",
         "changes": [

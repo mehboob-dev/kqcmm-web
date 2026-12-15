@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.20.2",
+        "date": "2026-12-15",
+        "changes": [
+          "Calendar ki event lists ab ek baar mein 10 events dikhati hain, Show more button ke saath, taaki phone par page chhota rahe aur scroll karna aasan ho."
+        ]
+      },
+      {
         "version": "5.20.1",
         "date": "2026-12-15",
         "changes": [

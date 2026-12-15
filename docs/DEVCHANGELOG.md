@@ -4,6 +4,18 @@
 
 Maintain both changelogs together when work lands. Latest version at the top.
 
+## 5.20.2 — 2026-12-15
+
+### User-facing
+- **Calendar lists** — event lists show 10 rows at a time with a "Show more" button (Today, Upcoming, Past and the selected day), keeping the page short and easy to scroll on a phone.
+
+### Internal / docs
+- **`src/pages/Calendar.jsx`** — new `AGENDA_PAGE = 10`: `EventAgenda` pages every list (previously only Past, at 50) and resets to the first page when the filter changes; the selected-day list is capped the same way and resets when another day is picked.
+- **`src/config/strings/{en,hinglish}.json`** — `showMore` now reads "(+10)".
+- **`docs/components.md`** updated. **Version bump** — `5.20.1` → `5.20.2`; public changelogs, DEVCHANGELOG, `package.json` and the About version card synchronized.
+
+---
+
 ## 5.20.1 — 2026-12-15
 
 ### User-facing
