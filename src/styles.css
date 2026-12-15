@@ -860,13 +860,16 @@ strong { font-weight: 700; }
   margin-bottom: 0.9em;
   padding-bottom: 0.15em;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
   scrollbar-width: none;
 }
 .cal-week::-webkit-scrollbar { display: none; }
 .cal-week-day {
   flex: 1 1 0;
-  min-width: 1.9em;
+  min-width: 2.2em;
   max-width: 3.2em;
+  scroll-snap-align: start;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -911,6 +914,7 @@ strong { font-weight: 700; }
 .cal-week-card {
   flex: 3.2 1 6.9em;
   max-width: 12em;
+  scroll-snap-align: start;
   display: flex;
   flex-direction: column;
   justify-content: space-between;

@@ -4,6 +4,17 @@
 
 Maintain both changelogs together when work lands. Latest version at the top.
 
+## 5.25.2 — 2026-12-15
+
+### User-facing
+- **Calendar week strip on phones** — the day pills keep a comfortable width (they no longer squeeze to fit) and the strip scrolls horizontally with momentum and snap.
+
+### Internal / docs
+- **`src/styles.css`** — day pills `min-width: 2.2em` (so the row always overflows on phones and scrolls instead of squeezing), `-webkit-overflow-scrolling: touch` and `scroll-snap-type: x proximity` with `scroll-snap-align` on each pill/card; hidden scrollbar kept.
+- **Version bump** — `5.25.1` → `5.25.2`; public changelogs, DEVCHANGELOG, `package.json` and the About version card synchronized.
+
+---
+
 ## 5.25.1 — 2026-12-15
 
 ### User-facing

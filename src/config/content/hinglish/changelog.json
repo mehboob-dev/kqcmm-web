@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.25.2",
+        "date": "2026-12-15",
+        "changes": [
+          "Calendar ki week strip ab phone par aaram se scroll hoti hai, dinon ki width padhne layak rehti hai, sikudti nahi."
+        ]
+      },
+      {
         "version": "5.25.1",
         "date": "2026-12-15",
         "changes": [

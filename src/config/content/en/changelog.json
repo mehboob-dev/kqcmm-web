@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.25.2",
+        "date": "2026-12-15",
+        "changes": [
+          "The calendar week strip now scrolls smoothly on phones, with the days kept at a comfortable width instead of being squeezed."
+        ]
+      },
+      {
         "version": "5.25.1",
         "date": "2026-12-15",
         "changes": [
