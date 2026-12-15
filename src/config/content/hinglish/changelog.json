@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.23.0",
+        "date": "2026-12-15",
+        "changes": [
+          "Islamic calendar ka aaj wala card naya look: Hijri tareekh ab bade serif style mein dikhti hai aur Gregorian tareekh uske neeche, ek moon panel chaand ki avastha aur kitna hissa roshan hai batata hai, aur events count aur View day button neeche pills mein hain."
+        ]
+      },
+      {
         "version": "5.22.0",
         "date": "2026-12-15",
         "changes": [

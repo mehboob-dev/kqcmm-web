@@ -615,6 +615,7 @@ export default function Calendar() {
   const todayH = todayHijri(data.monthStarts)
   const moon = todayH.ok ? moonPhase(todayH.hijriDay) : null
   const moonLabel = moon ? (cal[MOON_STRING_KEYS[moon.phase]] || MOON_FALLBACK[moon.phase]) : ''
+  const moonIllum = moon ? Math.round(moon.illumination * 100) : 0
   const nextLabel = next ? localizedEvent(eventById(next.occurrence.id), lang, monthNames).label : ''
   const rangeItems = range === 'up' ? eventList : pastEvents
 
@@ -894,43 +895,64 @@ export default function Calendar() {
 
       {/* TODAY CARD */}
       <section className="cal-hero" aria-label={cal.todayLabel || 'Today'}>
-        <div className="cal-hero-row">
-          <span className="cal-hero-chip">{cal.todayLabel || 'Today'}</span>
-        </div>
-        <div className="cal-hero-main">
+        <svg className="cal-hero-pattern" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+          <g fill="none" stroke="currentColor" strokeWidth="1">
+            <rect x="45" y="45" width="110" height="110" />
+            <rect x="45" y="45" width="110" height="110" transform="rotate(45 100 100)" />
+            <circle cx="100" cy="100" r="38" />
+            <rect x="68" y="68" width="64" height="64" />
+            <rect x="68" y="68" width="64" height="64" transform="rotate(45 100 100)" />
+          </g>
+        </svg>
+        <div className="cal-hero-top">
           <div className="cal-hero-date">
+            <div className="cal-hero-row">
+              <span className="cal-hero-chip">{cal.todayLabel || 'Today'}</span>
+              {todayH.ok && <span className="cal-hero-year">{todayH.hijriYear} AH</span>}
+            </div>
             <div className="cal-hero-hijri">
               {todayH.ok
                 ? <><span className="cal-hero-day">{todayH.hijriDay}</span>{monthNames[todayH.hijriMonth - 1] || todayH.hijriMonth}</>
                 : <span className="cal-hero-day">—</span>}
             </div>
-            <div className="cal-hero-year">{todayH.ok ? `${todayH.hijriYear} AH` : ''}</div>
             <div className="cal-hero-greg">{formatDisplayDate(today, lang)}</div>
           </div>
           {moon && (
             <div
               className="cal-hero-moon"
               role="img"
-              aria-label={`${cal.moonPhase || 'Moon phase'}: ${moonLabel}`}
+              aria-label={`${cal.moonPhase || 'Moon phase'}: ${moonLabel}, ${moonIllum}%`}
             >
               <Moon fraction={moon.fraction} />
-              <span className="cal-hero-moon-name" aria-hidden="true">{moonLabel}</span>
+              <div className="cal-hero-moon-info">
+                <span className="cal-hero-moon-name">{moonLabel}</span>
+                <span className="cal-hero-moon-illum">
+                  {(cal.illuminated || '{n}% illum.').replace('{n}', moonIllum)}
+                </span>
+              </div>
             </div>
           )}
         </div>
         <div className="cal-hero-foot">
-          <span className="cal-hero-dot" aria-hidden="true" />
-          <span className="cal-hero-count">
-            {todayEvents.length > 0
-              ? (todayEvents.length === 1
-                  ? (cal.eventToday || '1 event today')
-                  : (cal.eventsToday || '{n} events today').replace('{n}', todayEvents.length))
-              : next
-                ? `${cal.nextEvent || 'Next Event'}: ${nextLabel} · ${(cal.inDays || 'in {n} days').replace('{n}', next.daysUntil)}`
-                : (cal.noUpcoming || 'No upcoming events scheduled')}
+          <span className="cal-hero-events">
+            <span className="cal-hero-dot" aria-hidden="true" />
+            <span className="cal-hero-count">
+              {todayEvents.length > 0
+                ? (todayEvents.length === 1
+                    ? (cal.eventToday || '1 event today')
+                    : (cal.eventsToday || '{n} events today').replace('{n}', todayEvents.length))
+                : next
+                  ? `${cal.nextEvent || 'Next Event'}: ${nextLabel} · ${(cal.inDays || 'in {n} days').replace('{n}', next.daysUntil)}`
+                  : (cal.noUpcoming || 'No upcoming events scheduled')}
+            </span>
           </span>
           {(todayEvents.length > 0 || next) && (
-            <button type="button" className="cal-hero-more" onClick={heroAction}>{cal.viewDay || 'View day'}</button>
+            <button type="button" className="cal-hero-more" onClick={heroAction}>
+              {cal.viewDay || 'View day'}
+              <svg className="cal-hero-chevron" viewBox="0 0 8 12" aria-hidden="true" focusable="false">
+                <path d="M1.5 1.5 6 6l-4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
           )}
         </div>
       </section>

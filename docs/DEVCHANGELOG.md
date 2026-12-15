@@ -4,6 +4,21 @@
 
 Maintain both changelogs together when work lands. Latest version at the top.
 
+## 5.23.0 — 2026-12-15
+
+### User-facing
+- **Calendar today card** — redesigned: the Hijri date is set in large serif type with a cream Today chip and the Hijri year above it and the Gregorian date below; a translucent moon panel shows the phase name and illuminated percentage; the event count and View day action are pills at the bottom; a faint geometric star pattern sits behind the content.
+
+### Internal / docs
+- **`src/utils/hijriCalendar.js`** — `moonPhase` now also returns `illumination` (lit share of the disc: `(1 − cos(2π·fraction)) / 2`).
+- **`src/pages/Calendar.jsx`** — the hero was restructured into `.cal-hero-top` (date block + moon panel) and `.cal-hero-foot` (events pill + View day button with an inline chevron); an inline SVG draws the eight-pointed star pattern.
+- **`src/styles.css`** — rewritten hero block: olive-green gradient, cream/gold palette, serif date, glass moon panel, footer pills; ≤380px the moon panel wraps below the date block so the date column keeps its width.
+- **`src/config/strings/{en,hinglish}.json`** — new `illuminated` string (`{n}% illum.` / `{n}% roshni`).
+- **`scripts/test-hijri-calendar.mjs`** — 4 illumination assertions added.
+- **`docs/components.md`** updated. **Version bump** — `5.22.0` → `5.23.0`; public changelogs, DEVCHANGELOG, `package.json` and the About version card synchronized.
+
+---
+
 ## 5.22.0 — 2026-12-15
 
 ### User-facing

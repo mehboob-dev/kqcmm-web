@@ -43,6 +43,7 @@
     "todayLabel": "Today",
     "viewDay": "View day",
     "moonPhase": "Moon phase",
+    "illuminated": "{n}% illum.",
     "moonNew": "New Moon",
     "moonWaxingCrescent": "Waxing Crescent",
     "moonFirstQuarter": "First Quarter",

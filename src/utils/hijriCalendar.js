@@ -240,15 +240,21 @@ export const MOON_PHASES = [
  *
  * A Hijri month begins with the first sighting of the crescent, roughly two
  * days after the astronomical new moon, so day 1 has a lunar age of `day + 1`.
- * Returns `{ fraction, phase }` where `fraction` is 0 at the new moon, 0.25 at
- * the first quarter, 0.5 at the full moon and 0.75 at the last quarter, and
- * `phase` is one of MOON_PHASES. Returns null for a non-numeric day.
+ * Returns `{ fraction, phase, illumination }` where `fraction` is 0 at the new
+ * moon, 0.25 at the first quarter, 0.5 at the full moon and 0.75 at the last
+ * quarter, `phase` is one of MOON_PHASES and `illumination` is the lit share of
+ * the disc (0 → 1, 0.5 at the quarters, 1 at the full moon). Returns null for a
+ * non-numeric day.
  */
 export function moonPhase(hijriDay) {
   if (!Number.isFinite(hijriDay)) return null
   const age = ((((hijriDay + 1) % SYNODIC_MONTH) + SYNODIC_MONTH) % SYNODIC_MONTH)
   const fraction = age / SYNODIC_MONTH
-  return { fraction, phase: MOON_PHASES[Math.round(fraction * 8) % 8] }
+  return {
+    fraction,
+    phase: MOON_PHASES[Math.round(fraction * 8) % 8],
+    illumination: (1 - Math.cos(fraction * 2 * Math.PI)) / 2,
+  }
 }
 
 // ---------- event mapping ----------

@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.23.0",
+        "date": "2026-12-15",
+        "changes": [
+          "The Islamic calendar's today card has a fresh look: the Hijri date in large serif type with the Gregorian date beneath it, a moon panel showing the phase and how much of the moon is lit, and the event count and View day action in pills at the bottom."
+        ]
+      },
+      {
         "version": "5.22.0",
         "date": "2026-12-15",
         "changes": [

@@ -43,6 +43,7 @@
     "todayLabel": "Aaj",
     "viewDay": "Din dekhein",
     "moonPhase": "Chaand ki avastha",
+    "illuminated": "{n}% roshni",
     "moonNew": "Amavas",
     "moonWaxingCrescent": "Hilal",
     "moonFirstQuarter": "Pehla ardha chaand",
