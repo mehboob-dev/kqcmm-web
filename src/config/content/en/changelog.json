@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.21.2",
+        "date": "2026-12-15",
+        "changes": [
+          "The calendar's event lists now stop exactly after five rows, so no sixth row peeks into the scroll area."
+        ]
+      },
+      {
         "version": "5.21.1",
         "date": "2026-12-15",
         "changes": [

@@ -4,6 +4,17 @@
 
 Maintain both changelogs together when work lands. Latest version at the top.
 
+## 5.21.2 — 2026-12-15
+
+### User-facing
+- **Calendar lists** — the scroll viewport now ends exactly after five rows, so no sixth row peeks in.
+
+### Internal / docs
+- **`src/styles.css`** — `.cal-timeline` max-height `32em` → `28.9em` and `.cal-selected-list` `32em` → `27.2em`, chosen to fall between row 5 and row 6 (rows are 5em tall, 0.5em apart, plus a 1.65em month label in the timeline). Verified headlessly against the production build: 5 fully visible rows, 0 partial rows in both lists.
+- **`docs/components.md`** updated. **Version bump** — `5.21.1` → `5.21.2`.
+
+---
+
 ## 5.21.1 — 2026-12-15
 
 ### User-facing

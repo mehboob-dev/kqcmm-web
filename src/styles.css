@@ -1348,8 +1348,9 @@ strong { font-weight: 700; }
 .cal-timeline {
   position: relative;
   padding: 0.1em 0 0.2em;
-  /* Five rows visible, then scroll inside the list. */
-  max-height: 32em;
+  /* Five rows visible, then scroll inside the list. Sized to end between
+     row 5 and row 6 (rows are 5em tall, 0.5em apart, 1.65em month label). */
+  max-height: 28.9em;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   padding-right: 0.2em;
@@ -1440,7 +1441,8 @@ strong { font-weight: 700; }
 }
 /* Events expanded for the selected grid day (five-row scroll viewport) */
 .cal-selected-list {
-  max-height: 32em;
+  /* Ends between row 5 (27em) and row 6 (27.5em). */
+  max-height: 27.2em;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   padding-right: 0.2em;

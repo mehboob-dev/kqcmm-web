@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.21.2",
+        "date": "2026-12-15",
+        "changes": [
+          "Calendar ki event lists ab theek paanch rows ke baad rukti hain, scroll area mein chhati row ki jhalak nahi padti."
+        ]
+      },
+      {
         "version": "5.21.1",
         "date": "2026-12-15",
         "changes": [
