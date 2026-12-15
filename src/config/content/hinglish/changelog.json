@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.25.1",
+        "date": "2026-12-15",
+        "changes": [
+          "Calendar ki week strip aur aaj wala card ab tablet aur desktop par bhi theek dikhte hain, lambi khaali patti ki tarah stretch nahi hote."
+        ]
+      },
+      {
         "version": "5.25.0",
         "date": "2026-12-15",
         "changes": [

@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.25.1",
+        "date": "2026-12-15",
+        "changes": [
+          "The calendar's week strip and today card now adapt to tablets and desktops instead of stretching into a long, mostly empty bar."
+        ]
+      },
+      {
         "version": "5.25.0",
         "date": "2026-12-15",
         "changes": [

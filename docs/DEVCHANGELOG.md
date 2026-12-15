@@ -4,6 +4,18 @@
 
 Maintain both changelogs together when work lands. Latest version at the top.
 
+## 5.25.1 — 2026-12-15
+
+### User-facing
+- **Calendar week strip** — the today card no longer stretches across the whole row on wide screens; the days share the width proportionally with sensible caps and the strip scrolls on narrow screens.
+- **Calendar hero** — on wide screens the date, moon panel and footer actions sit in one balanced row instead of a tall card with an empty middle; on phones the moon panel fills the date block's height.
+
+### Internal / docs
+- **`src/styles.css`** — week pills use `flex: 1 1 0` with `min/max-width` (today `flex: 3.2 1 6.9em`, capped at `12em`); the hero switches at `min-width: 58em` to a `date | moon | actions` grid (`display: contents` on `.cal-hero-top`), and `.cal-hero-moon` stretches to the date height at phone sizes.
+- **Version bump** — `5.25.0` → `5.25.1`; public changelogs, DEVCHANGELOG, `package.json` and the About version card synchronized.
+
+---
+
 ## 5.25.0 — 2026-12-15
 
 ### User-facing
