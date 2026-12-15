@@ -1069,13 +1069,6 @@ strong { font-weight: 700; }
 }
 .cal-legend-dot-today { background: var(--accent); }
 .cal-legend-dot-event { background: var(--accent-bg); border: 1px solid var(--accent); }
-.cal-grid-empty {
-  text-align: center;
-  color: var(--text-muted);
-  font-size: 0.85em;
-  padding: 1.8em 0 1.2em;
-}
-
 /* Keyboard focus ring shared by every calendar control */
 .cal-nav-btn:focus-visible,
 .cal-toggle-btn:focus-visible,

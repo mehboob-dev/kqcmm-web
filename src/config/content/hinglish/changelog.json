@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.20.1",
+        "date": "2026-12-15",
+        "changes": [
+          "Calendar month view mein ab 'Abhi set nahi hai' message nahi dikhta."
+        ]
+      },
+      {
         "version": "5.20.0",
         "date": "2026-12-15",
         "changes": [

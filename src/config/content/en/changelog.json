@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.20.1",
+        "date": "2026-12-15",
+        "changes": [
+          "The 'Not yet configured' message no longer appears in the calendar month view."
+        ]
+      },
+      {
         "version": "5.20.0",
         "date": "2026-12-15",
         "changes": [

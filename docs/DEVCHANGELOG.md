@@ -4,6 +4,18 @@
 
 Maintain both changelogs together when work lands. Latest version at the top.
 
+## 5.20.1 — 2026-12-15
+
+### User-facing
+- **Calendar** — the month grid no longer shows the "Not yet configured" message for Hijri months whose start date isn't set (following the 5.18.0 hide of the unavailable-events section). Prev/next navigation and the Today button stay, so a configured month is one tap away.
+
+### Internal / docs
+- **`src/pages/Calendar.jsx`** — the weekdays/grid/legend block renders only when `grid.hasData`; the `cal-grid-empty` branch is gone. The `unavailable`/`unavailableHint` strings stay in en/hinglish for future use.
+- **`src/styles.css`** — removed the now-unused `.cal-grid-empty` rule.
+- **Version bump** — `5.20.0` → `5.20.1`; public changelogs (en/hinglish), DEVCHANGELOG, `package.json` and the About version card synchronized.
+
+---
+
 ## 5.20.0 — 2026-12-15
 
 ### User-facing

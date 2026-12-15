@@ -955,7 +955,7 @@ export default function Calendar() {
           </div>
         )}
 
-        {grid.hasData ? (
+        {grid.hasData && (
           <>
             <div className="cal-grid-weekdays">
               {weekdayLabels(lang).map((w, i) => <div key={i} className="cal-grid-wd">{w}</div>)}
@@ -981,9 +981,7 @@ export default function Calendar() {
               <span className="cal-legend-item"><span className="cal-legend-dot cal-legend-dot-event" /> {cal.eventLabel || 'Event'}</span>
             </div>
           </>
-        ) : view ? (
-          <div className="cal-grid-empty">{cal.unavailable || 'Not yet configured'}</div>
-        ) : null}
+        )}
 
         {view && !isCurrentView && (
           <div className="cal-grid-todaybar">
