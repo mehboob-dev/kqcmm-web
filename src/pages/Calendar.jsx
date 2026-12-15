@@ -8,6 +8,7 @@ import { usePageContent } from '../config/content'
 import { routeForPage } from '../config/pageRoutes'
 import {
   todayLocal,
+  todayHijri,
   enumerateOccurrences,
   nextOccurrence,
   localizedEvent,
@@ -18,6 +19,7 @@ import {
   hijriMonthOf,
   buildGregorianMonthGrid,
   gregorianMonthOf,
+  gregorianToHijri,
   splitUpcomingPast,
   occurrenceDays,
   addDays,
@@ -127,10 +129,9 @@ const EventCard = memo(function EventCard({ occ, past, event, lang, monthNames, 
   )
 })
 
-// Month-grouped event agenda (Upcoming / Past / Today). Replaces the old
-// side-by-side columns: one vertical list with a Hijri month header per group,
-// optional Monthly/Other filter chips, and a cap for the long past list.
-function EventAgenda({ items, past, renderEventCard, moreLabel, cal, monthNames, showFilter = true }) {
+// Month-grouped event timeline (Upcoming / Past): one vertical rail with a
+// Hijri month divider per group, Monthly/Other filter chips and 10-row paging.
+function EventTimeline({ items, past, renderEventCard, moreLabel, cal, monthNames }) {
   const [filter, setFilter] = useState('all')
   const [limit, setLimit] = useState(AGENDA_PAGE)
 
@@ -162,37 +163,39 @@ function EventAgenda({ items, past, renderEventCard, moreLabel, cal, monthNames,
   ]
 
   return (
-    <div className="cal-agenda-wrap">
-      {showFilter && (
-        <div className="cal-filter-chips" role="group" aria-label={cal.filterEvents || 'Filter events'}>
-          {chips.map(([id, label, count]) => (
-            <button
-              key={id}
-              type="button"
-              className={'cal-filter-chip' + (filter === id ? ' active' : '')}
-              aria-pressed={filter === id}
-              onClick={() => { setFilter(id); setLimit(AGENDA_PAGE) }}
-            >
-              {label} <span className="cal-filter-count">{count}</span>
-            </button>
-          ))}
-        </div>
-      )}
+    <div className="cal-timeline-wrap">
+      <div className="cal-filter-chips" role="group" aria-label={cal.filterEvents || 'Filter events'}>
+        {chips.map(([id, label, count]) => (
+          <button
+            key={id}
+            type="button"
+            className={'cal-filter-chip' + (filter === id ? ' active' : '')}
+            aria-pressed={filter === id}
+            onClick={() => { setFilter(id); setLimit(AGENDA_PAGE) }}
+          >
+            {label} <span className="cal-filter-count">{count}</span>
+          </button>
+        ))}
+      </div>
       {filtered.length === 0 ? (
         <div className="cal-agenda-empty">
           {items.length ? (cal.noFilteredEvents || 'No events in this filter') : '—'}
         </div>
       ) : (
-        <div className="cal-agenda">
-          {groups.map(group => (
-            <div key={group.key} className="cal-agenda-group">
-              <div className="cal-agenda-head">
-                <span className="cal-agenda-month">{monthNames[group.month - 1] || group.month} {group.year}</span>
-                <span className="cal-sec-count">{group.items.length}</span>
-              </div>
-              <div className="cal-ev-list">
-                {group.items.map(occ => renderEventCard(occ, past))}
-              </div>
+        <div className={'cal-timeline' + (past ? ' is-past' : '')}>
+          {groups.map((group, gi) => (
+            <div key={group.key} className="cal-tl-group">
+              <div className="cal-tl-month">{monthNames[group.month - 1] || group.month} {group.year}</div>
+              {group.items.map((occ, i) => (
+                <div
+                  key={occ.id + '-' + occ.hijriYear + '-' + occ.hijriMonth + '-' + (occ.gregorianStart ? formatISODate(occ.gregorianStart) : '')}
+                  className="cal-tl-item"
+                  style={{ '--i': Math.min(gi + i, 8) }}
+                >
+                  <span className="cal-tl-node" aria-hidden="true" />
+                  {renderEventCard(occ, past)}
+                </div>
+              ))}
             </div>
           ))}
           {isCapped && (
@@ -202,27 +205,6 @@ function EventAgenda({ items, past, renderEventCard, moreLabel, cal, monthNames,
           )}
         </div>
       )}
-    </div>
-  )
-}
-
-// Collapsible section header for the calendar's stacked blocks. Keeps the
-// page short on mobile: Past starts collapsed, everything else starts open.
-function CollapsibleSection({ title, count, defaultOpen = true, children }) {
-  const [open, setOpen] = useState(defaultOpen)
-  return (
-    <div className="cal-row">
-      <button
-        type="button"
-        className="cal-sec-head cal-sec-toggle"
-        aria-expanded={open}
-        onClick={() => setOpen(o => !o)}
-      >
-        <span className="cal-sec-title" role="heading" aria-level="3">{title}</span>
-        <span className="cal-sec-count">{count}</span>
-        <span className={'cal-sec-chevron' + (open ? ' is-open' : '')} aria-hidden="true">▾</span>
-      </button>
-      {open && children}
     </div>
   )
 }
@@ -260,6 +242,8 @@ export default function Calendar() {
   const [pickerYear, setPickerYear] = useState(null)
   // free-text filter over every mapped occurrence
   const [search, setSearch] = useState('')
+  // which timeline is shown below the grid: upcoming or past
+  const [range, setRange] = useState('up')
   // occurrence open in the detail sheet (null = closed) + share feedback
   const [detail, setDetail] = useState(null)
   const [shareStatus, setShareStatus] = useState('')
@@ -407,6 +391,19 @@ export default function Calendar() {
     for (let i = 0; i < slots.length; i += 7) weeks.push(slots.slice(i, i + 7))
     return weeks
   }, [grid])
+
+  // The seven days of the current week (Sunday-first) for the date strip.
+  // Each pill carries that day's Hijri date when it can be resolved.
+  const weekDays = useMemo(() => {
+    if (!data) return []
+    const weekday = new Date(today.y, today.m - 1, today.d).getDay()
+    const start = addDays(today, -weekday)
+    return Array.from({ length: 7 }, (_, i) => {
+      const date = addDays(start, i)
+      const hijri = gregorianToHijri(date, data.monthStarts)
+      return { date, iso: formatISODate(date), hijri: hijri.ok ? hijri : null }
+    })
+  }, [data, today])
 
   const eventMap = useMemo(() => {
     const map = new Map()
@@ -583,6 +580,9 @@ export default function Calendar() {
   const cal = strings?.calendar || {}
   const selectedEvents = selectedDay ? (eventByOrd.get(selectedDay) || []) : []
   const selectedDate = selectedDay ? parseISODate(selectedDay) : null
+  const todayH = todayHijri(data.monthStarts)
+  const nextLabel = next ? localizedEvent(eventById(next.occurrence.id), lang, monthNames).label : ''
+  const rangeItems = range === 'up' ? eventList : pastEvents
 
   const currentMonth = viewMode === 'gregorian'
     ? gregorianMonthOf(today)
@@ -625,6 +625,22 @@ export default function Calendar() {
     setView(target)
   }
   const goToday = () => { if (currentMonth) { trackCalendarNav('today', currentMonth.year, currentMonth.month); setView(currentMonth) } }
+
+  // Open a specific day: move the grid to its month and select it (the
+  // selection effect scrolls the expanded list into view). Used by the week
+  // strip and the hero card.
+  const jumpToDay = (date) => {
+    if (viewMode === 'gregorian') setView(gregorianMonthOf(date))
+    else {
+      const hijriMonth = hijriMonthOf(data.monthStarts, date)
+      if (hijriMonth) setView(hijriMonth)
+    }
+    setSelectedDay(formatISODate(date))
+  }
+  const heroAction = () => {
+    if (todayEvents.length) jumpToDay(today)
+    else if (next?.occurrence?.gregorianStart) jumpToDay(next.occurrence.gregorianStart)
+  }
 
   // Month picker: the header opens a 12-month panel with its own year stepper.
   // Hijri mode is bounded to the configured month starts; Gregorian is free.
@@ -842,6 +858,59 @@ export default function Calendar() {
       <SeoHead title="Islamic Calendar" path={routeForPage('calendar')} description="Upcoming Islamic events, important dates, and spiritual observances from the Chishti tradition." />
       <h2 className="page-title">{title}</h2>
 
+      {/* TODAY CARD */}
+      <section className="cal-hero" aria-label={cal.todayLabel || 'Today'}>
+        <div className="cal-hero-row">
+          <span className="cal-hero-chip">{cal.todayLabel || 'Today'}</span>
+          <span className="cal-hero-greg">{formatDisplayDate(today, lang)}</span>
+        </div>
+        <div className="cal-hero-hijri">
+          {todayH.ok
+            ? <><span className="cal-hero-day">{todayH.hijriDay}</span>{monthNames[todayH.hijriMonth - 1] || todayH.hijriMonth}</>
+            : <span className="cal-hero-day">—</span>}
+        </div>
+        <div className="cal-hero-year">{todayH.ok ? `${todayH.hijriYear} AH` : ''}</div>
+        <div className="cal-hero-foot">
+          <span className="cal-hero-dot" aria-hidden="true" />
+          <span className="cal-hero-count">
+            {todayEvents.length > 0
+              ? (todayEvents.length === 1
+                  ? (cal.eventToday || '1 event today')
+                  : (cal.eventsToday || '{n} events today').replace('{n}', todayEvents.length))
+              : next
+                ? `${cal.nextEvent || 'Next Event'}: ${nextLabel} · ${(cal.inDays || 'in {n} days').replace('{n}', next.daysUntil)}`
+                : (cal.noUpcoming || 'No upcoming events scheduled')}
+          </span>
+          {(todayEvents.length > 0 || next) && (
+            <button type="button" className="cal-hero-more" onClick={heroAction}>{cal.viewDay || 'View day'}</button>
+          )}
+        </div>
+      </section>
+
+      {/* DATE STRIP — this week, Sunday-first; taps select that day */}
+      {weekDays.length > 0 && (
+        <section className="cal-week" aria-label={cal.thisWeek || 'This week'}>
+          {weekDays.map((day, i) => {
+            const isToday = day.iso === todayStr
+            const isSelected = day.iso === selectedDay
+            return (
+              <button
+                key={day.iso}
+                type="button"
+                className={'cal-week-day' + (isToday ? ' is-today' : '') + (isSelected ? ' is-selected' : '')}
+                onClick={() => jumpToDay(day.date)}
+                aria-pressed={isSelected}
+                aria-current={isToday ? 'date' : undefined}
+                aria-label={formatDisplayDate(day.date, lang)}
+              >
+                <span>{weekdayLabels(lang)[i]}</span>
+                <b>{day.hijri ? day.hijri.hijriDay : day.date.d}</b>
+              </button>
+            )
+          })}
+        </section>
+      )}
+
       {/* MONTH GRID */}
       <div className="cal-grid-card">
         <div className="cal-grid-nav">
@@ -909,59 +978,6 @@ export default function Calendar() {
           >{cal.gregorianMode || 'Gregorian'}</button>
         </div>
 
-        {/* Event search across every mapped occurrence */}
-        <div className="cal-search">
-          <input
-            type="search"
-            className="cal-search-input"
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            onKeyDown={e => {
-              if (e.key === 'Enter' && searchMatches.length) goToOccurrence(searchMatches[0].occ)
-              if (e.key === 'Escape') setSearch('')
-            }}
-            placeholder={cal.searchPlaceholder || 'Search events...'}
-            aria-label={cal.searchPlaceholder || 'Search events'}
-          />
-          {search && (
-            <button type="button" className="cal-search-clear" onClick={() => setSearch('')} aria-label={cal.close || 'Close'}>×</button>
-          )}
-        </div>
-        {searchQuery && (
-          <div className="cal-search-results">
-            {searchMatches.length === 0 ? (
-              <div className="cal-search-empty">{cal.noSearchResults || 'No matching events'}</div>
-            ) : (
-              <>
-                <div className="cal-search-count">
-                  {searchMatches.length > SEARCH_LIMIT
-                    ? (cal.searchResultsMore || 'Showing first {n} of {total} matches').replace('{n}', SEARCH_LIMIT).replace('{total}', searchMatches.length)
-                    : (cal.searchResults || '{n} matches').replace('{n}', searchMatches.length)}
-                </div>
-                <div className="cal-search-list">
-                  {searchMatches.slice(0, SEARCH_LIMIT).map(({ occ }) => {
-                    const loc = localizedEvent(eventById(occ.id), lang, monthNames)
-                    return (
-                      <button
-                        key={occ.id + '-' + occ.hijriYear + '-' + occ.hijriMonth + '-' + (occ.gregorianStart ? formatISODate(occ.gregorianStart) : '')}
-                        type="button"
-                        className="cal-search-item"
-                        onClick={() => goToOccurrence(occ)}
-                      >
-                        <span className="cal-search-badge">
-                          {occ.hijriDays?.[0]}{monthNamesShort[occ.hijriMonth - 1] ? ` ${monthNamesShort[occ.hijriMonth - 1]}` : ''}
-                        </span>
-                        <span className="cal-search-label">{loc.label}</span>
-                        <span className="cal-search-date">{formatDayMonth(occ.gregorianStart, lang)} {occ.gregorianStart.y}</span>
-                      </button>
-                    )
-                  })}
-                </div>
-              </>
-            )}
-          </div>
-        )}
-
         {grid.hasData && (
           <>
             <div className="cal-grid-weekdays">
@@ -1018,74 +1034,89 @@ export default function Calendar() {
         </div>
       )}
 
-      {/* TODAY'S EVENTS — all events mapped to today, split into
-          Monthly | Other columns. When none are scheduled today, show the
-          next upcoming event as a countdown strip instead. */}
-      {todayEvents.length > 0 ? (
-        <CollapsibleSection title={cal.todayEvents || "Today's Events"} count={todayEvents.length}>
-          <EventAgenda items={todayEvents} renderEventCard={renderEventCard} cal={cal} monthNames={monthNames} showFilter={false} />
-        </CollapsibleSection>
-      ) : next ? (
-        <div
-          className="cal-nextstrip"
-          role="button"
-          tabIndex={0}
-          onClick={() => openDetail(next.occurrence)}
+      {/* SEARCH ACROSS EVERY MAPPED OCCURRENCE */}
+      <div className="cal-search">
+        <input
+          type="search"
+          className="cal-search-input"
+          value={search}
+          onChange={e => setSearch(e.target.value)}
           onKeyDown={e => {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(next.occurrence) }
+            if (e.key === 'Enter' && searchMatches.length) goToOccurrence(searchMatches[0].occ)
+            if (e.key === 'Escape') setSearch('')
           }}
-        >
-          <div className="cal-nextstrip-body">
-            <div className="cal-nextstrip-label">{cal.nextEvent || 'Next Event'}</div>
-            <div className="cal-nextstrip-title">
-              {(() => { const e = eventById(next.occurrence.id); return localizedEvent(e, lang, monthNames).label })()}
-            </div>
-            <div className="cal-nextstrip-date">
-              {hijriLabel(next.occurrence.hijriYear, next.occurrence.hijriMonth, next.occurrence.hijriDays[0], monthNames, lang)}
-              <span className="cal-nextstrip-sep">·</span>
-              {formatOccurrenceDate(next.occurrence, lang)}
-            </div>
-          </div>
-          <div className="cal-nextstrip-count">
-            {next.daysUntil === 0
-              ? <span className="cal-nextstrip-num cal-nextstrip-now">{cal.todayLabel || 'Today'}</span>
-              : (() => {
-                // Render the whole template around the number ("in 5 days"),
-                // not just the part after {n}.
-                const [before = '', after = ''] = (cal.inDays || 'in {n} days').split('{n}')
-                return (<>
-                  {before.trim() && <span className="cal-nextstrip-unit">{before.trim()}</span>}
-                  <span className="cal-nextstrip-num">{next.daysUntil}</span>
-                  <span className="cal-nextstrip-unit">{after.trim() || 'days'}</span>
-                </>)
-              })()}
-          </div>
-        </div>
-      ) : (
-        <div className="cal-nextstrip cal-nextstrip-empty">
-          <div className="cal-nextstrip-label">{cal.nextEvent || 'Next Event'}</div>
-          <div className="cal-unavailable">{cal.noUpcoming || 'No upcoming events scheduled'}</div>
+          placeholder={cal.searchPlaceholder || 'Search events...'}
+          aria-label={cal.searchPlaceholder || 'Search events'}
+        />
+        {search && (
+          <button type="button" className="cal-search-clear" onClick={() => setSearch('')} aria-label={cal.close || 'Close'}>×</button>
+        )}
+      </div>
+      {searchQuery && (
+        <div className="cal-search-results">
+          {searchMatches.length === 0 ? (
+            <div className="cal-search-empty">{cal.noSearchResults || 'No matching events'}</div>
+          ) : (
+            <>
+              <div className="cal-search-count">
+                {searchMatches.length > SEARCH_LIMIT
+                  ? (cal.searchResultsMore || 'Showing first {n} of {total} matches').replace('{n}', SEARCH_LIMIT).replace('{total}', searchMatches.length)
+                  : (cal.searchResults || '{n} matches').replace('{n}', searchMatches.length)}
+              </div>
+              <div className="cal-search-list">
+                {searchMatches.slice(0, SEARCH_LIMIT).map(({ occ }) => {
+                  const loc = localizedEvent(eventById(occ.id), lang, monthNames)
+                  return (
+                    <button
+                      key={occ.id + '-' + occ.hijriYear + '-' + occ.hijriMonth + '-' + (occ.gregorianStart ? formatISODate(occ.gregorianStart) : '')}
+                      type="button"
+                      className="cal-search-item"
+                      onClick={() => goToOccurrence(occ)}
+                    >
+                      <span className="cal-search-badge">
+                        {occ.hijriDays?.[0]}{monthNamesShort[occ.hijriMonth - 1] ? ` ${monthNamesShort[occ.hijriMonth - 1]}` : ''}
+                      </span>
+                      <span className="cal-search-label">{loc.label}</span>
+                      <span className="cal-search-date">{formatDayMonth(occ.gregorianStart, lang)} {occ.gregorianStart.y}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            </>
+          )}
         </div>
       )}
 
-      {/* UPCOMING + PAST — both always visible; each shows Monthly | Other
-          as two side-by-side vertical columns */}
+      {/* UPCOMING / PAST TOGGLE + TIMELINE */}
       {(eventList.length > 0 || pastEvents.length > 0) && (
-        <>
-          {/* Upcoming */}
-          {eventList.length > 0 && (
-            <CollapsibleSection title={cal.eventList || 'Upcoming Events'} count={eventList.length}>
-              <EventAgenda items={eventList} renderEventCard={renderEventCard} cal={cal} monthNames={monthNames} />
-            </CollapsibleSection>
-          )}
-
-          {/* Past */}
-          {pastEvents.length > 0 && (
-            <CollapsibleSection title={cal.pastEvents || 'Past Events'} count={pastEvents.length} defaultOpen={false}>
-              <EventAgenda items={pastEvents} past renderEventCard={renderEventCard} moreLabel={cal.showMore} cal={cal} monthNames={monthNames} />
-            </CollapsibleSection>
-          )}
-        </>
+        <div className="cal-row">
+          <div className="cal-grid-toggle cal-range-toggle" role="group" aria-label={cal.eventRange || 'Events'}>
+            <button
+              type="button"
+              className={'cal-toggle-btn' + (range === 'up' ? ' active' : '')}
+              aria-pressed={range === 'up'}
+              onClick={() => setRange('up')}
+            >
+              {cal.upcomingShort || 'Upcoming'} <span className="cal-range-count">{eventList.length}</span>
+            </button>
+            <button
+              type="button"
+              className={'cal-toggle-btn' + (range === 'past' ? ' active' : '')}
+              aria-pressed={range === 'past'}
+              onClick={() => setRange('past')}
+            >
+              {cal.pastShort || 'Past'} <span className="cal-range-count">{pastEvents.length}</span>
+            </button>
+          </div>
+          <EventTimeline
+            items={rangeItems}
+            past={range === 'past'}
+            renderEventCard={renderEventCard}
+            moreLabel={cal.showMore}
+            cal={cal}
+            monthNames={monthNames}
+          />
+        </div>
       )}
 
       {/* EVENT DETAIL SHEET */}
