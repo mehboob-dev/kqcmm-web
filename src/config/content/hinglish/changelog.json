@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.25.13",
+        "date": "2026-12-17",
+        "changes": [
+          "Home hero ka emblem phone par thoda chhota hai taaki title aur welcome text ko zyada jagah mile."
+        ]
+      },
+      {
         "version": "5.25.12",
         "date": "2026-12-17",
         "changes": [

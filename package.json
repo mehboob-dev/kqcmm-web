@@ -1,7 +1,7 @@
 {
   "name": "kqcmm-web",
   "private": true,
-  "version": "5.25.12",
+  "version": "5.25.13",
   "type": "module",
   "scripts": {
     "dev": "vite",

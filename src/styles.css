@@ -540,9 +540,9 @@ strong { font-weight: 700; }
 @media (max-width: 40em) {
   /* Split hero kept on phones: pp beside the heading, then the ornament and
      paragraph span the full card width (no vertical stacking). */
-  .home-hero { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.7fr); }
+  .home-hero { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.6fr); }
   .home-hero-media { grid-row: 1; padding: 1em 0.3em; }
-  .home-hero-figure { width: min(10.4em, 94%); }
+  .home-hero-figure { width: min(8.3em, 75%); }
   .home-hero-body { display: contents; }
   .home-hero-heading {
     grid-column: 2;
@@ -557,7 +557,7 @@ strong { font-weight: 700; }
     padding-bottom: 0.3em;
     border-block-end: 1px solid var(--border);
   }
-  .home-subtitle { font-size: 0.82em; padding-top: 0.3em; }
+  .home-subtitle { font-size: 0.82em; padding-top: 0.3em; text-align: start; }
   .home-ornament-row {
     grid-column: 1 / -1;
     grid-row: 2;
@@ -794,28 +794,29 @@ strong { font-weight: 700; }
   white-space: nowrap;
 }
 @media (max-width: 30em) {
-  /* Phones: two tidy rows instead of a mid-sentence wrap.
-       Gregorian date
-       Hijri date            [X events]   */
+  /* Phones: keep the whole strip on ONE line - dates shrink with ellipsis
+     before the event badge ever wraps, and the dots are dropped. */
   .hijri-strip {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "greg greg"
-      "hijri event";
-    align-items: center;
-    gap: 0.1em 0.5em;
+    flex-wrap: nowrap;
+    gap: 0.3em 0.5em;
     padding: 0.3em 0.6em;
-    font-size: 0.9em;
+    font-size: 0.8em;
   }
-  .hijri-strip-dates { display: contents; }
-  .hijri-strip-greg-item { grid-area: greg; }
-  .hijri-strip-hijri-item { grid-area: hijri; }
-  .hijri-strip-divider { display: none; }
+  .hijri-strip-dates {
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+  .hijri-strip-item { min-width: 0; }
+  .hijri-strip-greg,
+  .hijri-strip-hijri {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .hijri-strip-event {
-    grid-area: event;
-    margin-left: 0;
-    justify-self: end;
+    flex-shrink: 0;
+    margin-left: auto;
   }
   .hijri-strip-event-dot { display: none; }
   .hijri-strip-event-text { white-space: nowrap; }

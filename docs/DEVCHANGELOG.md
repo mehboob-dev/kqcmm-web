@@ -4,6 +4,17 @@
 
 Maintain both changelogs together when work lands. Latest version at the top.
 
+## 5.25.13 — 2026-12-17
+
+### User-facing
+- **Home hero on phones** — the framed emblem is 20% smaller, giving the title, tagline and welcome text more breathing room.
+
+### Internal / docs
+- **`src/styles.css`** — in the ≤40em block, `.home-hero-figure` width goes from `min(10.4em, 94%)` to `min(8.3em, 75%)`.
+- **Version bump** — `5.25.12` → `5.25.13`; public changelogs, DEVCHANGELOG, `package.json` and the About version card synchronized.
+
+---
+
 ## 5.25.12 — 2026-12-17
 
 ### User-facing
