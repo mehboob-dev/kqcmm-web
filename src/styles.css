@@ -1465,9 +1465,6 @@ strong { font-weight: 700; }
    at the app's largest font-size setting. */
 @media (max-width: 380px) {
   .cal-grid-card { padding: 0.8em 0.6em 0.7em; }
-  .cal-grid-weekdays,
-  .cal-grid-week,
-  .cal-grid-days { gap: 0.15em; }
   .cal-grid-day {
     min-height: 2.9em;
     padding: 0.25em 0.05em 0.1em;

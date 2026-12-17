@@ -4,6 +4,17 @@
 
 Maintain both changelogs together when work lands. Latest version at the top.
 
+## 5.25.8 — 2026-12-17
+
+### User-facing
+- **Calendar grid on phones** — the flat table style now applies below 380px too; a leftover narrow-screen rule was re-adding gaps between the cells, which made the grid look like the old separated cards.
+
+### Internal / docs
+- **`src/styles.css`** — removed the `.cal-grid-weekdays / .cal-grid-week / .cal-grid-days { gap: 0.15em }` override from the `max-width: 380px` block (the flat table needs zero gaps at every width); the block keeps only the tighter cell padding/type sizes.
+- **Version bump** — `5.25.7` → `5.25.8`; public changelogs, DEVCHANGELOG, `package.json` and the About version card synchronized.
+
+---
+
 ## 5.25.7 — 2026-12-17
 
 ### User-facing

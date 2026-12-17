@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.25.8",
+        "date": "2026-12-17",
+        "changes": [
+          "Fixed the flat calendar grid on phones: a leftover spacing rule was separating the cells on narrow screens."
+        ]
+      },
+      {
         "version": "5.25.7",
         "date": "2026-12-17",
         "changes": [

@@ -57,7 +57,7 @@ export default function About() {
       )}
       <div className="card">
         <div className="card-title">Version</div>
-        <div className="card-text">5.25.7</div>
+        <div className="card-text">5.25.8</div>
       </div>
     </div>
   )

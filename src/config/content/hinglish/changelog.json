@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.25.8",
+        "date": "2026-12-17",
+        "changes": [
+          "Phone par flat calendar grid fix: ek purana spacing rule chhoti screens par cells ko alag kar raha tha."
+        ]
+      },
+      {
         "version": "5.25.7",
         "date": "2026-12-17",
         "changes": [
