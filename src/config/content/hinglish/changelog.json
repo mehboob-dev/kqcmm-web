@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.25.12",
+        "date": "2026-12-17",
+        "changes": [
+          "Phone par home hero mein emblem title ke bagal hai aur ornament + welcome text poori width lete hain; date strip ab do saaf rows mein hai - sirf 'X events', dots nahi."
+        ]
+      },
+      {
         "version": "5.25.11",
         "date": "2026-12-17",
         "changes": [

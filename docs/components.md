@@ -393,7 +393,7 @@ Thin bar rendered below the app header on **every page** in a split dashboard la
 - **Clickable** — tapping the strip navigates to `/calendar` (`useNavigate`). Aria-label/title: "Open Islamic calendar".
 - Auto-refreshes across midnight (60s interval).
 - If today's Hijri isn't configured, shows `—`.
-- `em`-sized so it scales with the app's font-size setting; it wraps instead of overflowing on narrow screens (the badge keeps to the right edge).
+- `em`-sized so it scales with the app's font-size setting. On phones (≤30em) it becomes a two-row grid — the Gregorian date on its own line, then the Hijri date with the event count on the right — and the event dots are dropped in favour of the plain "X events" text, so nothing overflows.
 
 ---
 
@@ -552,7 +552,7 @@ Tested by `scripts/test-hijri-calendar.mjs` (`npm test`, 126 cases).
 **File:** `src/pages/Home.jsx` — the landing page: a split hero card above the quick-link tile grid.
 
 ### Hero (split layout)
-A two-column card (`.home-hero`): the emblem panel on the left, brand text on the right. The panel (`.home-hero-media`) carries a repeating eight-pointed-star wallpaper (`HeroPattern`, an inline SVG `<pattern>` drawn in `currentColor`) and a portrait-shaped frame (`.home-hero-figure`, 3:4 with rounded corners) around `logo.png`. The frame has **three concentric borders** — the element border and the outer box-shadow ring use `--accent`, the middle ring uses `--home-ring` (declared in `:root` as a warm gold and overridden for the warm themes so it always contrasts with the applied theme). The text column holds the serif `KQCMM` title, the localized tagline, an ornamental SVG divider and the welcome message. Below 40em the card keeps the split layout (it never stacks vertically) with tighter paddings, a smaller title and a proportionally larger emblem. Uses logical properties (`border-inline-end`) so it flips for RTL languages.
+A two-column card (`.home-hero`): the emblem panel on the left, brand text on the right. The panel (`.home-hero-media`) carries a repeating eight-pointed-star wallpaper (`HeroPattern`, an inline SVG `<pattern>` drawn in `currentColor`) and a portrait-shaped frame (`.home-hero-figure`, 3:4 with rounded corners) around `logo.png`. The frame has **three concentric borders** — the element border and the outer box-shadow ring use `--accent`, the middle ring uses `--home-ring` (declared in `:root` as a warm gold and overridden for the warm themes so it always contrasts with the applied theme). The text column holds the serif `KQCMM` title, the localized tagline, an ornamental SVG divider and the welcome message. Below 40em the card keeps the split layout (it never stacks vertically): the emblem sits beside the heading, and the ornament and welcome text span the full card width, separated by hairline rules like a small dashboard. Uses logical properties (`border-inline-end`) so it flips for RTL languages.
 
 ### Quick links
 The tiles are **not hardcoded** — they come from `src/config/home.json`

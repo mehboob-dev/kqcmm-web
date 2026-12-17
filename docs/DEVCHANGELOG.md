@@ -4,6 +4,20 @@
 
 Maintain both changelogs together when work lands. Latest version at the top.
 
+## 5.25.12 — 2026-12-17
+
+### User-facing
+- **Home hero on phones** — the emblem now sits beside the KQCMM title and subtitle, and the ornamental divider and welcome paragraph span the full card width with hairline separators; the emblem is larger and its frame rings tighter.
+- **Header date strip on phones** — a tidy two-row layout (Gregorian date, then Hijri date with the event count) with no event dots and no clipped text.
+
+### Internal / docs
+- **`src/pages/Home.jsx`** — the title/tagline are wrapped in `.home-hero-heading` and the ornament in `.home-ornament-row` so the phone grid can place them independently.
+- **`src/components/HijriStrip.jsx`** — the two date items carry `.hijri-strip-greg-item` / `.hijri-strip-hijri-item` for grid placement.
+- **`src/styles.css`** — the ≤40em hero block uses `display: contents` on the body with grid areas (emblem + heading in row 1, ornament row 2 full width, paragraph row 3) and hairline rules between them; the ≤30em strip block is a `greg / hijri + event` grid with `.hijri-strip-event-dot { display: none }`.
+- **`docs/components.md`** updated. **Version bump** — `5.25.11` → `5.25.12`; public changelogs, DEVCHANGELOG, `package.json` and the About version card synchronized.
+
+---
+
 ## 5.25.11 — 2026-12-17
 
 ### User-facing

@@ -538,13 +538,40 @@ strong { font-weight: 700; }
   max-width: 34em;
 }
 @media (max-width: 40em) {
-  .home-hero { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.75fr); }
-  .home-hero-media { padding: 1em 0.3em; }
+  /* Split hero kept on phones: pp beside the heading, then the ornament and
+     paragraph span the full card width (no vertical stacking). */
+  .home-hero { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.7fr); }
+  .home-hero-media { grid-row: 1; padding: 1em 0.3em; }
   .home-hero-figure { width: min(10.4em, 94%); }
-  .home-hero-body { padding: 1em 0.8em 1.1em; }
-  .home-title { font-size: clamp(1.6em, 1.2em + 2vw, 2.4em); }
-  .home-subtitle { font-size: 0.9em; }
-  .home-ornament { margin: 0.6em 0; }
+  .home-hero-body { display: contents; }
+  .home-hero-heading {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    min-width: 0;
+    padding: 0.5em 0.7em;
+    text-align: center;
+  }
+  .home-title { font-size: clamp(1.5em, 1.1em + 2vw, 2.2em); }
+  .home-hero-heading .home-title {
+    padding-bottom: 0.3em;
+    border-block-end: 1px solid var(--border);
+  }
+  .home-subtitle { font-size: 0.82em; padding-top: 0.3em; }
+  .home-ornament-row {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex;
+    justify-content: center;
+    border-block: 1px solid var(--border);
+    padding: 0.5em 0;
+  }
+  .home-ornament { margin: 0; max-width: 70%; }
+  .home-desc {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    padding: 0.9em 1em 0.2em;
+  }
 }
 
 .home-quick-links {
@@ -767,10 +794,31 @@ strong { font-weight: 700; }
   white-space: nowrap;
 }
 @media (max-width: 30em) {
+  /* Phones: two tidy rows instead of a mid-sentence wrap.
+       Gregorian date
+       Hijri date            [X events]   */
   .hijri-strip {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "greg greg"
+      "hijri event";
+    align-items: center;
+    gap: 0.1em 0.5em;
     padding: 0.3em 0.6em;
     font-size: 0.9em;
   }
+  .hijri-strip-dates { display: contents; }
+  .hijri-strip-greg-item { grid-area: greg; }
+  .hijri-strip-hijri-item { grid-area: hijri; }
+  .hijri-strip-divider { display: none; }
+  .hijri-strip-event {
+    grid-area: event;
+    margin-left: 0;
+    justify-self: end;
+  }
+  .hijri-strip-event-dot { display: none; }
+  .hijri-strip-event-text { white-space: nowrap; }
 }
 
 /* Today hero card */

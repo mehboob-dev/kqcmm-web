@@ -88,12 +88,12 @@ export default function HijriStrip({ lang }) {
       title="Open Islamic calendar"
     >
       <span className="hijri-strip-dates">
-        <span className="hijri-strip-item">
+        <span className="hijri-strip-item hijri-strip-greg-item">
           <Icon name="faCalendar" className="hijri-strip-icon" />
           <span className="hijri-strip-greg">{gregLabel}</span>
         </span>
         <span className="hijri-strip-divider" aria-hidden="true" />
-        <span className="hijri-strip-item" title={moonTitle}>
+        <span className="hijri-strip-item hijri-strip-hijri-item" title={moonTitle}>
           {moon && <Moon fraction={moon.fraction} className="hijri-strip-moon" />}
           {todayH.ok ? (
             <span className="hijri-strip-hijri">{hijriLabel(todayH.hijriYear, todayH.hijriMonth, todayH.hijriDay, monthNames, lang)}</span>

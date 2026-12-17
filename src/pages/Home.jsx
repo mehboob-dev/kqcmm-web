@@ -56,17 +56,21 @@ export default function Home() {
             </div>
           </div>
           <div className="home-hero-body">
-            <h1 className="home-title">KQCMM</h1>
-            <p className="home-subtitle">{strings.tagline}</p>
-            <svg className="home-ornament" viewBox="0 0 220 12" aria-hidden="true" focusable="false">
-              <g fill="none" stroke="currentColor" strokeWidth="1">
-                <path d="M0 6 H88" />
-                <path d="M132 6 H220" />
-                <path d="M88 6 L99 1 L110 6 L99 11 Z" />
-                <path d="M132 6 L121 1 L110 6 L121 11 Z" />
-                <circle cx="110" cy="6" r="2.2" />
-              </g>
-            </svg>
+            <div className="home-hero-heading">
+              <h1 className="home-title">KQCMM</h1>
+              <p className="home-subtitle">{strings.tagline}</p>
+            </div>
+            <div className="home-ornament-row">
+              <svg className="home-ornament" viewBox="0 0 220 12" aria-hidden="true" focusable="false">
+                <g fill="none" stroke="currentColor" strokeWidth="1">
+                  <path d="M0 6 H88" />
+                  <path d="M132 6 H220" />
+                  <path d="M88 6 L99 1 L110 6 L99 11 Z" />
+                  <path d="M132 6 L121 1 L110 6 L121 11 Z" />
+                  <circle cx="110" cy="6" r="2.2" />
+                </g>
+              </svg>
+            </div>
             <p className="home-desc">{strings.home.welcome}</p>
           </div>
         </section>

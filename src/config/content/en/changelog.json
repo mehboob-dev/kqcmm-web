@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.25.12",
+        "date": "2026-12-17",
+        "changes": [
+          "On phones the home hero places the emblem beside the title with the ornament and welcome text spanning the full width, and the date strip uses a tidy two-row layout with just 'X events' instead of dots."
+        ]
+      },
+      {
         "version": "5.25.11",
         "date": "2026-12-17",
         "changes": [
