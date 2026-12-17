@@ -225,21 +225,23 @@ function EventTimeline({ items, past, renderEventCard, cal, monthNames }) {
         </div>
       ) : (
         <div className={'cal-timeline' + (past ? ' is-past' : '')}>
-          {groups.map((group, gi) => (
-            <div key={group.key} className="cal-tl-group">
-              <div className="cal-tl-month">{monthNames[group.month - 1] || group.month} {group.year}</div>
-              {group.items.map((occ, i) => (
-                <div
-                  key={occ.id + '-' + occ.hijriYear + '-' + occ.hijriMonth + '-' + (occ.gregorianStart ? formatISODate(occ.gregorianStart) : '')}
-                  className="cal-tl-item"
-                  style={{ '--i': Math.min(gi + i, 8) }}
-                >
-                  <span className="cal-tl-node" aria-hidden="true" />
-                  {renderEventCard(occ, past)}
-                </div>
-              ))}
-            </div>
-          ))}
+          <div className="cal-tl-rail">
+            {groups.map((group, gi) => (
+              <div key={group.key} className="cal-tl-group">
+                <div className="cal-tl-month">{monthNames[group.month - 1] || group.month} {group.year}</div>
+                {group.items.map((occ, i) => (
+                  <div
+                    key={occ.id + '-' + occ.hijriYear + '-' + occ.hijriMonth + '-' + (occ.gregorianStart ? formatISODate(occ.gregorianStart) : '')}
+                    className="cal-tl-item"
+                    style={{ '--i': Math.min(gi + i, 8) }}
+                  >
+                    <span className="cal-tl-node" aria-hidden="true" />
+                    {renderEventCard(occ, past)}
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
       )}
     </div>
@@ -901,6 +903,9 @@ export default function Calendar() {
     const eventCountLabel = hasEvents
       ? `, ${cell.events.length} ${cell.events.length === 1 ? (cal.eventLabel || 'Event') : (cal.eventsLabel || 'Events')}`
       : ''
+    const gregLabel = formatDayMonth(cell.gregorian, lang)
+    const gregNum = gregLabel.match(/\d+/)?.[0] || gregLabel
+    const gregMon = gregLabel.replace(gregNum, '').trim()
     return (
       <div
         key={iso}
@@ -916,17 +921,27 @@ export default function Calendar() {
         onFocus={() => setFocusIdx(idx)}
         onKeyDown={e => onDayKeyDown(e, idx, hasEvents, toggleDay)}
       >
-        {viewMode === 'gregorian' ? (
-          <>
-            <span className="cal-grid-daynum">{cell.day}</span>
-            <span className="cal-grid-greg">{cell.hijriDay != null ? `${cell.hijriDay} ${monthNamesShort[cell.hijriMonth - 1] || ''}` : ''}</span>
-          </>
-        ) : (
-          <>
-            <span className="cal-grid-daynum">{cell.hijriDay}</span>
-            <span className="cal-grid-greg">{formatDayMonth(cell.gregorian, lang)}</span>
-          </>
-        )}
+        <span className="cal-grid-main">
+          {viewMode === 'gregorian' ? (
+            <>
+              <span className="cal-grid-daynum">{cell.day}</span>
+              <span className="cal-grid-greg">
+                {cell.hijriDay != null ? cell.hijriDay : ''}
+                {cell.hijriDay != null && monthNamesShort[cell.hijriMonth - 1] && (
+                  <span className="cal-grid-greg-mon"> {monthNamesShort[cell.hijriMonth - 1]}</span>
+                )}
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="cal-grid-daynum">{cell.hijriDay}</span>
+              <span className="cal-grid-greg">
+                {gregNum}
+                {gregMon && <span className="cal-grid-greg-mon"> {gregMon}</span>}
+              </span>
+            </>
+          )}
+        </span>
         {hasEvents && (
           <span className="cal-grid-dots" aria-hidden="true">
             {Array.from({ length: Math.min(cell.events.length, GRID_MAX_DOTS) }).map((_, i) =>

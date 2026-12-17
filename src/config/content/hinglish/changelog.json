@@ -3,6 +3,14 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.25.6",
+        "date": "2026-12-17",
+        "changes": [
+          "Calendar grid ab phone par saaf dikhti hai: event dots dates par overlap nahi karte, aur chhoti screens par kati hui text ki jagah sirf din ka number aur ek dot dikhta hai.",
+          "Events timeline ki line ab poori list ke saath chalti hai, pehle kuch events ke baad rukti nahi."
+        ]
+      },
+      {
         "version": "5.25.5",
         "date": "2026-12-15",
         "changes": [

@@ -3,6 +3,14 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.25.6",
+        "date": "2026-12-17",
+        "changes": [
+          "The calendar grid is cleaner on phones: event dots no longer overlap the dates, and narrow screens show just the day number with a single dot instead of cut-off text.",
+          "The events timeline rail now runs down the whole list instead of stopping after the first few events."
+        ]
+      },
+      {
         "version": "5.25.5",
         "date": "2026-12-15",
         "changes": [

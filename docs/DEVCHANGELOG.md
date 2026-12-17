@@ -4,6 +4,19 @@
 
 Maintain both changelogs together when work lands. Latest version at the top.
 
+## 5.25.6 — 2026-12-17
+
+### User-facing
+- **Calendar month grid** — cleaner on phones: the event dots no longer overlap the date text, and narrow screens show just the day number with the other calendar's day and a single dot instead of truncated month text.
+- **Events timeline** — the vertical rail now runs down the entire list instead of ending at the bottom of the five-row viewport.
+
+### Internal / docs
+- **`src/pages/Calendar.jsx`** — each grid cell's date lines are wrapped in `.cal-grid-main`; the secondary date is split into a day number and a `.cal-grid-greg-mon` month span; the timeline groups are wrapped in `.cal-tl-rail` inside the scroll container.
+- **`src/styles.css`** — `.cal-grid-day` is now a `1fr / 0.65em` two-row grid (date lines, reserved dot row) so dots can never overlap text; `.cal-grid-dots` is in flow instead of absolutely positioned; below 30em the secondary month, extra dots and the `+N` marker are hidden; the narrow-phone block keeps a tighter cell at a consistent height. `.cal-tl-rail` is `position: relative` with the rail `::before` moved from the scroll container to it, so the rail spans the full scrollable content.
+- **`docs/components.md`** updated (month grid, timeline). **Version bump** — `5.25.5` → `5.25.6`; public changelogs, DEVCHANGELOG, `package.json` and the About version card synchronized.
+
+---
+
 ## 5.25.5 — 2026-12-15
 
 ### User-facing
