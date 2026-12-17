@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.25.11",
+        "date": "2026-12-17",
+        "changes": [
+          "Home hero ab phone par bhi side-by-side rehta hai (pehle stack hota tha), bada emblem aur tight frame borders ke saath."
+        ]
+      },
+      {
         "version": "5.25.10",
         "date": "2026-12-17",
         "changes": [

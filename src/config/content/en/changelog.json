@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.25.11",
+        "date": "2026-12-17",
+        "changes": [
+          "The home hero now stays side-by-side on phones instead of stacking, with a larger emblem and tighter frame borders."
+        ]
+      },
+      {
         "version": "5.25.10",
         "date": "2026-12-17",
         "changes": [

@@ -4,6 +4,17 @@
 
 Maintain both changelogs together when work lands. Latest version at the top.
 
+## 5.25.11 — 2026-12-17
+
+### User-facing
+- **Home hero on phones** — the split layout no longer collapses into a vertical stack below 40em; the emblem stays beside the text. The portrait frame is about 30% larger on mobile and its three borders sit closer together.
+
+### Internal / docs
+- **`src/styles.css`** — removed the stacking breakpoint (`grid-template-columns: 1fr`, border swap); the `max-width: 40em` block now only compacts paddings and typography and rebalances the columns (`0.95fr / 1.75fr`) so the emblem keeps more room. The frame's ring gaps tightened from `0.3/0.42/0.72/0.84em` to `0.18/0.3/0.48/0.6em` and its padding from `0.3em` to `0.2em`; the mobile figure width is `min(10.4em, 94%)`.
+- **`docs/components.md`** updated. **Version bump** — `5.25.10` → `5.25.11`; public changelogs, DEVCHANGELOG, `package.json` and the About version card synchronized.
+
+---
+
 ## 5.25.10 — 2026-12-17
 
 ### User-facing
