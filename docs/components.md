@@ -382,17 +382,26 @@ Hijri Islamic calendar page — a full navigable calendar, not a static list.
 
 ## HijriStrip.jsx (app-wide date strip)
 
-Thin bar rendered below the app header on **every page**, showing today's Hijri date, Gregorian date (with year), and a capped dot cluster when events map to today.
+Thin bar rendered below the app header on **every page** in a split dashboard layout: dual dates on the left, a status badge on the right.
 
 **File:** `src/components/HijriStrip.jsx`
 
 ### Behaviour
 - Accent-colored strip with white text (readable across themes).
+- **Left side** — the Gregorian date (with a calendar icon) and the Hijri date (with a phase-shaped moon glyph) pair up behind a vertical divider.
+- **Right side** — when events map to today, a pill shows up to `MAX_DOTS = 3` dots plus the localized count (`calendar.eventsShort` / `eventShort`); with no events the badge is omitted and the dates stay left-aligned.
 - **Clickable** — tapping the strip navigates to `/calendar` (`useNavigate`). Aria-label/title: "Open Islamic calendar".
 - Auto-refreshes across midnight (60s interval).
 - If today's Hijri isn't configured, shows `—`.
-- **Event indicator** — no event text (labels crowd the strip and are one tap away); instead a cluster of one dot per event, capped at `MAX_DOTS = 3`, with a `+N` marker when there are more.
-- `em`-sized so it scales with the app's font-size setting.
+- `em`-sized so it scales with the app's font-size setting; it wraps instead of overflowing on narrow screens (the badge keeps to the right edge).
+
+---
+
+## Moon.jsx (phase glyph)
+
+**File:** `src/components/Moon.jsx` — a small SVG disc for a lunar `fraction` (0 new → 0.25 first quarter → 0.5 full → 1 new again). The lit portion comes from `moonLitPath` (`src/utils/moon.js`, shared with the calendar page) and the two parts carry `.moon-shadow` / `.moon-lit` classes so each context colours them (the hero's `.cal-moon` in cream, the header strip's `.hijri-strip-moon` in white). `className` sets the size/animation; the SVG is decorative (`aria-hidden`).
+
+`src/utils/moon.js` also exports `MOON_STRING_KEYS` and `MOON_FALLBACK` (phase → strings key / English label) used by the hero card and the strip tooltip.
 
 ---
 

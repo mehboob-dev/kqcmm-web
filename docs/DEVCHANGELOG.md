@@ -4,6 +4,19 @@
 
 Maintain both changelogs together when work lands. Latest version at the top.
 
+## 5.25.9 — 2026-12-17
+
+### User-facing
+- **Header date strip** — redesigned as a split dashboard bar: the Gregorian and Hijri dates pair up on the left (calendar icon, vertical divider, and a phase-shaped moon glyph beside the Hijri date), while today's events sit in a right-aligned pill with up to three dots plus the localized count ("9 events").
+
+### Internal / docs
+- **`src/components/HijriStrip.jsx`** now loads the calendar strings (`loadStrings`) and computes the moon phase from today's Hijri day (`moonPhase`) to render the shared `Moon` glyph; the old `+N` overflow marker is replaced by the badge text (`eventsShort` / `eventShort`) next to the dots (still capped at `MAX_DOTS`).
+- **`src/components/Moon.jsx`** (new) and **`src/utils/moon.js`** (new) extract the hero's phase glyph (`moonLitPath`) and the `MOON_STRING_KEYS` / `MOON_FALLBACK` label maps out of `Calendar.jsx` so the hero and the strip share one implementation; the SVG parts are now `.moon-shadow` / `.moon-lit`, coloured per context.
+- **`src/styles.css`** — the strip uses `space-between` with wrapping and a right-aligned event badge (moon glyph sizing/colour included), and the hero moon selectors are scoped under `.cal-moon`.
+- **`docs/components.md`** updated. **Version bump** — `5.25.8` → `5.25.9`; public changelogs, DEVCHANGELOG, `package.json` and the About version card synchronized.
+
+---
+
 ## 5.25.8 — 2026-12-17
 
 ### User-facing

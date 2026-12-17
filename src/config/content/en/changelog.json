@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.25.9",
+        "date": "2026-12-17",
+        "changes": [
+          "The header date strip now uses a split layout: Gregorian and Hijri dates with a moon-phase icon on the left, and today's event count as a badge on the right."
+        ]
+      },
+      {
         "version": "5.25.8",
         "date": "2026-12-17",
         "changes": [

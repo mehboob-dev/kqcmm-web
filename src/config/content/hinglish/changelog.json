@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.25.9",
+        "date": "2026-12-17",
+        "changes": [
+          "Header date strip ab split layout mein hai: left par Gregorian aur Hijri dates moon-phase icon ke saath, right par aaj ke events ka badge."
+        ]
+      },
+      {
         "version": "5.25.8",
         "date": "2026-12-17",
         "changes": [

@@ -574,13 +574,14 @@ strong { font-weight: 700; }
 /* Sizing uses em so the calendar inherits the app's font-family and font-size
    settings (set on <main> by FontContext). 1em = the user's chosen size. */
 
-/* HIJRI STRIP — thin app-wide bar below the header (clickable -> /calendar) */
+/* HIJRI STRIP — thin app-wide bar below the header (clickable -> /calendar)
+   Split dashboard layout: dual dates on the left, event badge on the right. */
 .hijri-strip {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0.45em;
+  gap: 0.3em 0.8em;
   width: 100%;
   padding: 0.3em 1em;
   background: var(--accent);
@@ -590,6 +591,7 @@ strong { font-weight: 700; }
   border: none;
   cursor: pointer;
   font-family: inherit;
+  text-align: left;
   transition: opacity 0.15s ease;
 }
 .hijri-strip:hover {
@@ -597,6 +599,43 @@ strong { font-weight: 700; }
 }
 .hijri-strip:active {
   opacity: 0.8;
+}
+.hijri-strip-dates {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4em 0.55em;
+  min-width: 0;
+}
+.hijri-strip-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  min-width: 0;
+}
+.hijri-strip-icon {
+  font-size: 0.85em;
+  opacity: 0.85;
+}
+.hijri-strip-divider {
+  width: 1px;
+  align-self: stretch;
+  min-height: 1.2em;
+  background: rgba(255, 255, 255, 0.35);
+}
+.hijri-strip-moon {
+  width: 1.05em;
+  height: 1.05em;
+  flex-shrink: 0;
+  overflow: visible;
+}
+.hijri-strip-moon .moon-shadow {
+  fill: rgba(255, 255, 255, 0.16);
+  stroke: rgba(255, 255, 255, 0.6);
+  stroke-width: 0.5;
+}
+.hijri-strip-moon .moon-lit {
+  fill: #fff;
 }
 .hijri-strip-hijri {
   font-weight: 700;
@@ -606,9 +645,6 @@ strong { font-weight: 700; }
 .hijri-strip-na {
   opacity: 0.8;
 }
-.hijri-strip-sep {
-  opacity: 0.55;
-}
 .hijri-strip-greg {
   color: rgba(255, 255, 255, 0.92);
 }
@@ -616,23 +652,29 @@ strong { font-weight: 700; }
   display: inline-flex;
   align-items: center;
   gap: 0.3em;
-  padding: 0.05em 0.6em;
+  margin-left: auto;
+  padding: 0.05em 0.55em 0.05em 0.5em;
   border-radius: 1em;
   background: rgba(255, 255, 255, 0.18);
 }
 .hijri-strip-event-dot {
-  width: 0.5em;
-  height: 0.5em;
+  width: 0.45em;
+  height: 0.45em;
   border-radius: 50%;
   background: #fff;
   flex-shrink: 0;
 }
-.hijri-strip-more {
-  color: #fff;
-  font-weight: 700;
-  font-size: 0.85em;
-  line-height: 1;
-  opacity: 0.9;
+.hijri-strip-event-text {
+  font-size: 0.82em;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+@media (max-width: 30em) {
+  .hijri-strip {
+    padding: 0.3em 0.6em;
+    font-size: 0.9em;
+  }
 }
 
 /* Today hero card */
@@ -728,12 +770,12 @@ strong { font-weight: 700; }
   overflow: visible;
   animation: cal-moon-float 5.5s ease-in-out infinite;
 }
-.cal-moon-shadow {
+.cal-moon .moon-shadow {
   fill: rgba(18, 24, 16, 0.5);
   stroke: rgba(244, 236, 212, 0.45);
   stroke-width: 0.5;
 }
-.cal-moon-lit {
+.cal-moon .moon-lit {
   fill: #f3e2ae;
   filter: drop-shadow(0 0 0.25em rgba(243, 226, 174, 0.35));
 }
