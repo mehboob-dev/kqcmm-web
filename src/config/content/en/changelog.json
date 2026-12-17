@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.25.10",
+        "date": "2026-12-17",
+        "changes": [
+          "The home page opens with a redesigned hero: the KQCMM emblem in a portrait-shaped frame with three layered borders beside the title, full subtitle and welcome message."
+        ]
+      },
+      {
         "version": "5.25.9",
         "date": "2026-12-17",
         "changes": [

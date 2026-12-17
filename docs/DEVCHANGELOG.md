@@ -4,6 +4,18 @@
 
 Maintain both changelogs together when work lands. Latest version at the top.
 
+## 5.25.10 — 2026-12-17
+
+### User-facing
+- **Home hero** — redesigned as a split card: the emblem sits in a portrait-shaped frame with three layered borders on a geometric-pattern panel, and the title, full subtitle, ornamental divider and welcome message sit beside it. The frame's middle border uses a theme-contrasting tone.
+
+### Internal / docs
+- **`src/pages/Home.jsx`** — the hero is now `.home-hero` (grid: emblem panel + text column) with `HeroPattern` (inline SVG eight-pointed-star `<pattern>` in `currentColor`), a 3:4 emblem frame, an ornamental SVG divider and the localized tagline/welcome. Quick links unchanged.
+- **`src/styles.css`** — the old centred logo/title block is replaced by the split-hero styles (stacking below 40em, logical properties for RTL). The emblem frame draws three concentric borders via `border` + layered `box-shadow` rings; a `--home-ring` variable is declared in `:root` (warm gold) with overrides for sepia, gold, silver, beige and amber so the middle ring always contrasts with the theme.
+- **`docs/components.md`** updated. **Version bump** — `5.25.9` → `5.25.10`; public changelogs, DEVCHANGELOG, `package.json` and the About version card synchronized.
+
+---
+
 ## 5.25.9 — 2026-12-17
 
 ### User-facing

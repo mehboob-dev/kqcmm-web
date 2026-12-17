@@ -12,6 +12,7 @@
   --text-heading: #111;
   --accent: #4a6cf7;
   --accent-bg: rgba(74,108,247,0.1);
+  --home-ring: #c9a227;
   --shadow: rgba(0,0,0,0.06);
   --ar-bg: #f8f6ff;
   --ar-text: #222;
@@ -48,6 +49,7 @@
   --text-heading: #2c1a0e;
   --accent: #b8860b;
   --accent-bg: rgba(184,134,11,0.12);
+  --home-ring: #2f6f6a;
   --shadow: rgba(0,0,0,0.06);
   --ar-bg: #fff8f0;
   --ar-text: #3e2c1a;
@@ -139,6 +141,7 @@
   --text-heading: #332808;
   --accent: #9a7000;
   --accent-bg: rgba(154,112,0,0.14);
+  --home-ring: #7b2d26;
   --shadow: rgba(124,91,14,0.14);
   --ar-bg: #faf3dc;
   --ar-text: #3f3510;
@@ -158,6 +161,7 @@
   --text-heading: #14181f;
   --accent: #4e6277;
   --accent-bg: rgba(78,98,119,0.14);
+  --home-ring: #b08d57;
   --shadow: rgba(36,46,60,0.12);
   --ar-bg: #f1f3f7;
   --ar-text: #23272e;
@@ -177,6 +181,7 @@
   --text-heading: #292116;
   --accent: #7a5b33;
   --accent-bg: rgba(122,91,51,0.14);
+  --home-ring: #2f6f6a;
   --shadow: rgba(80,58,30,0.14);
   --ar-bg: #f3ecdb;
   --ar-text: #3c3325;
@@ -196,6 +201,7 @@
   --text-heading: #2b2009;
   --accent: #d97706;
   --accent-bg: rgba(217,119,6,0.14);
+  --home-ring: #206a63;
   --shadow: rgba(120,72,20,0.14);
   --ar-bg: #faf0de;
   --ar-text: #3d2f14;
@@ -433,24 +439,115 @@ strong { font-weight: 700; }
 [dir="rtl"] .drawer.open { transform: translateX(0); }
 
 /* ===== HOME ===== */
-.home-container { text-align: center; padding-top: 20px; }
-.home-logo {
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
-  object-fit: cover;
-  margin: 0 auto 16px;
-  border: 3px solid var(--accent);
+.home-container { padding-top: 20px; }
+
+/* Hero: split card — emblem panel on the left, brand text on the right */
+.home-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.9fr);
+  max-width: 56em;
+  margin: 0 auto;
+  overflow: hidden;
+  text-align: start;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 1.2em;
+  box-shadow: 0 0.6em 1.6em rgba(0, 0, 0, 0.09);
 }
-.home-title { font-size: 26px; font-weight: 800; color: var(--text-heading); letter-spacing: 0.5px; }
-.home-subtitle { font-size: 15px; font-weight: 600; color: var(--text-muted); margin-top: 4px; }
+.home-hero-media {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2em 1.2em;
+  overflow: hidden;
+  background: linear-gradient(155deg, var(--accent-bg) 0%, var(--bg-card-alt) 55%, var(--accent-bg) 100%);
+  border-inline-end: 1px solid var(--border);
+}
+.home-hero-pattern {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--accent);
+  opacity: 0.16;
+  pointer-events: none;
+}
+/* Portrait frame with three concentric borders; the middle ring uses the
+   theme's contrasting --home-ring tone. */
+.home-hero-figure {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(10.5em, 74%);
+  aspect-ratio: 3 / 4;
+  padding: 0.3em;
+  border-radius: 1em;
+  background: radial-gradient(circle at 50% 42%, var(--bg-card) 0%, var(--accent-bg) 80%);
+  border: 2px solid var(--accent);
+  box-shadow:
+    0 0 0 0.3em var(--bg-card),
+    0 0 0 0.42em var(--home-ring),
+    0 0 0 0.72em var(--bg-card),
+    0 0 0 0.84em var(--accent),
+    0 0.8em 1.6em rgba(0, 0, 0, 0.18);
+}
+.home-hero-logo {
+  width: 100%;
+  height: 100%;
+  border-radius: 0.72em;
+  object-fit: cover;
+  object-position: center;
+  background: var(--bg-card);
+}
+.home-hero-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 1.8em 2em;
+}
+.home-title {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(2em, 1.4em + 2.2vw, 3em);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  color: var(--text-heading);
+}
+.home-subtitle {
+  margin-top: 0.35em;
+  font-size: 1.02em;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--accent);
+}
+.home-ornament {
+  width: 13em;
+  max-width: 60%;
+  height: auto;
+  margin: 0.9em 0;
+  color: var(--accent);
+  opacity: 0.75;
+}
 .home-desc {
-  font-size: 16px;
+  font-size: 1em;
   color: var(--text-muted);
   line-height: 1.7;
-  margin: 20px auto 0;
-  max-width: 360px;
+  max-width: 34em;
 }
+@media (max-width: 40em) {
+  .home-hero { grid-template-columns: 1fr; }
+  .home-hero-media {
+    padding: 1.4em 1em;
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--border);
+  }
+  .home-hero-figure { width: min(8em, 46%); }
+  .home-hero-body { padding: 1.3em 1.2em 1.5em; }
+}
+
 .home-quick-links {
   display: grid;
   grid-template-columns: 1fr 1fr;

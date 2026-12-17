@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.25.10",
+        "date": "2026-12-17",
+        "changes": [
+          "Home page ka hero naya design: KQCMM emblem portrait frame mein teen layered borders ke saath, aur bagal mein title, poora subtitle aur welcome message."
+        ]
+      },
+      {
         "version": "5.25.9",
         "date": "2026-12-17",
         "changes": [
