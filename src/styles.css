@@ -1259,8 +1259,10 @@ strong { font-weight: 700; }
 .cal-grid-weekdays {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 0.25em;
-  margin-bottom: 0.4em;
+  gap: 0;
+  background: var(--bg-card-alt);
+  border: 1px solid var(--border);
+  border-radius: 0.5em 0.5em 0 0;
 }
 .cal-grid-wd {
   text-align: center;
@@ -1269,21 +1271,27 @@ strong { font-weight: 700; }
   text-transform: uppercase;
   letter-spacing: 0.03em;
   color: var(--text-muted);
-  padding: 0.15em 0;
+  padding: 0.35em 0;
 }
+.cal-grid-wd:not(:last-child) { border-right: 1px solid var(--border); }
 
 .cal-grid-days {
   display: flex;
   flex-direction: column;
-  gap: 0.25em;
+  gap: 0;
   font-variant-numeric: tabular-nums;
+  border: 1px solid var(--border);
+  border-top: 0;
+  border-radius: 0 0 0.5em 0.5em;
+  overflow: hidden;
   animation: cal-grid-in 0.18s ease-out;
 }
 .cal-grid-week {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 0.25em;
+  gap: 0;
 }
+.cal-grid-week:not(:last-child) { border-bottom: 1px solid var(--border); }
 @keyframes cal-grid-in {
   from { opacity: 0; transform: translateY(0.3em); }
   to { opacity: 1; transform: none; }
@@ -1297,14 +1305,15 @@ strong { font-weight: 700; }
   grid-template-rows: 1fr 0.65em;
   justify-items: center;
   align-items: center;
-  border-radius: 0.6em;
-  background: var(--bg-card-alt);
+  background: transparent;
+  border-right: 1px solid var(--border);
   font-size: 1em;
   font-weight: 600;
   color: var(--text);
   min-height: 3.1em;
   padding: 0.3em 0.1em 0.12em;
 }
+.cal-grid-day:last-child { border-right: 0; }
 .cal-grid-main {
   grid-row: 1;
   display: flex;
@@ -1317,7 +1326,7 @@ strong { font-weight: 700; }
 }
 .cal-grid-blank {
   background: transparent;
-  visibility: hidden;
+  pointer-events: none;
 }
 .cal-grid-daynum {
   font-size: 0.95em;
@@ -1346,12 +1355,15 @@ strong { font-weight: 700; }
   color: rgba(255, 255, 255, 0.85);
 }
 .cal-grid-day.has-event:not(.is-today) {
-  background: var(--accent-bg);
   color: var(--accent);
   cursor: pointer;
 }
+.cal-grid-day.has-event:not(.is-today):hover {
+  background: var(--accent-bg);
+}
 .cal-grid-day.has-event:not(.is-today) .cal-grid-greg {
   color: var(--accent);
+  opacity: 0.85;
 }
 .cal-grid-day.no-hijri {
   opacity: 0.55;
@@ -1459,7 +1471,6 @@ strong { font-weight: 700; }
   .cal-grid-day {
     min-height: 2.9em;
     padding: 0.25em 0.05em 0.1em;
-    border-radius: 0.45em;
   }
   .cal-grid-daynum { font-size: 0.85em; }
   .cal-grid-greg { font-size: 0.55em; }

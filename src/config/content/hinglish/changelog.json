@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.25.7",
+        "date": "2026-12-17",
+        "changes": [
+          "Calendar ka month grid ab flat table style mein hai - har din ke alag raised card ki jagah saaf grid lines."
+        ]
+      },
+      {
         "version": "5.25.6",
         "date": "2026-12-17",
         "changes": [

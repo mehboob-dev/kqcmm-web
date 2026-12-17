@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.25.7",
+        "date": "2026-12-17",
+        "changes": [
+          "The calendar month grid now uses a flat table style with clean grid lines instead of a separate raised card for every day."
+        ]
+      },
+      {
         "version": "5.25.6",
         "date": "2026-12-17",
         "changes": [

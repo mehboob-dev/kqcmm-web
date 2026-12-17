@@ -4,6 +4,17 @@
 
 Maintain both changelogs together when work lands. Latest version at the top.
 
+## 5.25.7 — 2026-12-17
+
+### User-facing
+- **Calendar month grid** — switched to a flat table style: one continuous surface with hairline cell borders instead of a separate raised card per day. Today keeps its filled accent cell and event days keep an accent number + dot.
+
+### Internal / docs
+- **`src/styles.css`** — the weekday header and day grid share one table surface (`gap: 0`, outer border with rounded top/bottom corners); week rows carry the horizontal rules and cells the vertical ones; day cells are transparent with no radius, blank cells keep their borders (no `visibility: hidden`) so the table lines stay continuous; event days no longer paint an accent background (hover only); the narrow-phone block drops the old per-cell radius.
+- **`docs/components.md`** updated. **Version bump** — `5.25.6` → `5.25.7`; public changelogs, DEVCHANGELOG, `package.json` and the About version card synchronized.
+
+---
+
 ## 5.25.6 — 2026-12-17
 
 ### User-facing
