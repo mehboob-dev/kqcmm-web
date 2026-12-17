@@ -4,6 +4,23 @@
 
 Maintain both changelogs together when work lands. Latest version at the top.
 
+## 5.25.14 — 2026-12-17
+
+### User-facing
+- **Hijri ↔ Gregorian converter on the Islamic Calendar page** — a tool card between the day grid and the event search: both sides are day/month/year pickers (Hijri and Gregorian), changing either converts the other instantly, with −1 Day / Today / +1 Day, Copy (both dates), month-length badges, a configured-window chip + day offset + progress bar, and Swap Focus to lead with either calendar. Out-of-window Gregorian picks show "Not yet configured" for the Hijri side instead of guessing.
+
+### Internal / docs
+- **`src/components/HijriConverter.jsx`** (new) — the converter card; all state is the selected civil date plus the last valid Hijri selection and the focused calendar.
+- **`src/utils/hijriCalendar.js`** — new pure helpers `hijriMonthLength`, `hijriToGregorian`, `configuredHijriYears`, `configuredHijriMonths`, `configuredWindow` (month length proven by the next boundary, optimistic 30 for the last configured month; window end = last start + 29 days).
+- **`src/pages/Calendar.jsx`** — renders the converter after the selected-day block, before the search box.
+- **`src/styles.css`** — `.cal-conv*` styles built on the theme variables (works across all 12 themes).
+- **Strings** — 17 new `calendar.*` labels in `en.json` and `hinglish.json`.
+- **Tests** — `scripts/test-hijri-calendar.mjs` gains a converter-helper section (month lengths, day-30 rejection in a 29-day month, round trip, configured years/months/window): 144 → 161 checks.
+- **Docs** — `docs/components.md` documents the new component.
+- **Version bump** — `5.25.13` → `5.25.14`; public changelogs, DEVCHANGELOG, `package.json` and the About version card synchronized.
+
+---
+
 ## 5.25.13 — 2026-12-17
 
 ### User-facing

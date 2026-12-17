@@ -105,6 +105,8 @@ Remind users before important events (Eid, Shab-e-Barat, monthly chhatti) using 
 ### 14. Hijri ↔ Gregorian date converter
 A small tool to answer "what Gregorian date is 15 Shaban?" or "what Hijri date is 1 Aug?" — the conversion engine already exists.
 
+✅ Shipped 5.25.14: a converter tool card on the Islamic Calendar page with day/month/year pickers on both the Hijri and Gregorian side, live two-way conversion, −1/+1 day steppers, Today, Copy, month-length badges and a configured-window progress bar.
+
 ### 15. Event export / add to calendar
 Copy an event's date or download an `.ics` file to save it into the phone's native calendar app.
 

@@ -95,7 +95,22 @@
     "hijriMode": "Hijri",
     "gregorianMode": "Gregorian",
     "eventsOn": "{date} ke events",
-    "close": "Band karein"
+    "close": "Band karein",
+    "converterTitle": "Hijri ↔ Gregorian Converter",
+    "converterWithinWindow": "Configured window ke andar",
+    "converterOutsideWindow": "Configured window ke bahar",
+    "converterDaysAgo": "{n} din pehle",
+    "pickHijri": "Hijri tareekh chunein",
+    "pickGregorian": "Gregorian tareekh chunein",
+    "monthLength": "{n} din ka mahina",
+    "configuredWindow": "Configured window",
+    "swapFocus": "Focus badlein",
+    "minusDay": "−1 Din",
+    "plusDay": "+1 Din",
+    "copyDate": "Copy karein",
+    "convDay": "Din",
+    "convMonth": "Mahina",
+    "convYear": "Saal"
   },
   "notFound": {
     "title": "404",

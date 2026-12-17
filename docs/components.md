@@ -380,6 +380,27 @@ Hijri Islamic calendar page — a full navigable calendar, not a static list.
 
 ---
 
+## HijriConverter.jsx (calendar tool card)
+
+Hijri ↔ Gregorian date converter rendered on the Calendar page between the day grid and the event search.
+
+**File:** `src/components/HijriConverter.jsx` · **Props:** `monthStarts`, `monthNames`, `cal` (`strings.calendar`), `lang`, `today`
+
+### Behaviour
+- **Two pickers, both day/month/year selects** (never free text): the Hijri picker's months/years come from the configured table and its day list is capped at the real month length; the Gregorian picker's day list is capped at the real month length (leap years included). Changing either side converts the other instantly.
+- **Result card:** the focused calendar's date is primary (large), the other secondary (accent), separated by an `=` divider. Each block shows a short line plus its detail line (Hijri numeric `YYYY-MM-DD`, Gregorian full weekday date).
+- **Window strip:** a chip reads *Within configured window* / *Outside configured window* (`configuredWindow`), the right side shows the signed day offset from today, and a progress bar places the selected date inside the configured span (`25 Aug 2025 – 9 Jan 2027`, with the percentage in the middle).
+- **Quick actions:** `−1 Day`, `Today`, `+1 Day` shift the selected date; `Copy` copies both dates (clipboard API, `execCommand` fallback) and flashes *Copied* / *Sharing not available*.
+- **Month-length badges:** each picker header shows `{n}-day month` for its selected month (`hijriMonthLength` / real Gregorian length).
+- **Swap Focus:** toggles which calendar leads — the primary/secondary blocks swap and the matching picker card moves to the top.
+- Out-of-window Gregorian picks show *Not yet configured* for the Hijri side (the Hijri picker keeps its last valid value) and turn the chip amber; nothing is guessed.
+
+### Data & logic
+- All conversion comes from `src/utils/hijriCalendar.js`: `gregorianToHijri`, `hijriToGregorian`, `hijriMonthLength`, `configuredHijriYears`, `configuredHijriMonths`, `configuredWindow`, plus `addDays`/`dayOrdinal`/`ordinalToDate`.
+- Gregorian month/weekday names use `Intl.DateTimeFormat` with the app's language mapped to a locale (Hinglish → `en-IN`).
+
+---
+
 ## HijriStrip.jsx (app-wide date strip)
 
 Thin bar rendered below the app header on **every page** in a split dashboard layout: dual dates on the left, a status badge on the right.

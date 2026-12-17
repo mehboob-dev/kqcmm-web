@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.25.14",
+        "date": "2026-12-17",
+        "changes": [
+          "New Hijri ↔ Gregorian converter on the Islamic Calendar page: pick a date on either side and the other updates instantly, with −1/+1 day buttons, Today, Copy, and a progress bar showing where the date sits in the configured window."
+        ]
+      },
+      {
         "version": "5.25.13",
         "date": "2026-12-17",
         "changes": [

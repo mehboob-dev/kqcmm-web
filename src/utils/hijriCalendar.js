@@ -224,6 +224,78 @@ export function todayHijri(monthStarts) {
   return gregorianToHijri(todayLocal(), monthStarts)
 }
 
+// ---------- Hijri -> Gregorian ----------
+
+/**
+ * Length in days of a configured Hijri month, or null when that month has no
+ * start date. The next configured start proves the length; the last configured
+ * month stays optimistic at 30 days until the following boundary is entered
+ * (same rule as buildMonthGrid / mapFixedEventToMonth).
+ */
+export function hijriMonthLength(monthStarts, year, month) {
+  const slot = (monthStarts || []).find(ms => ms.hijriYear === year && ms.hijriMonth === month)
+  const start = anchorDate(slot)
+  if (!start) return null
+  const startOrd = dayOrdinal(start)
+  let nextOrd = Infinity
+  for (const ms of monthStarts) {
+    const d = anchorDate(ms)
+    if (!d) continue
+    const o = dayOrdinal(d)
+    if (o > startOrd && o < nextOrd) nextOrd = o
+  }
+  return nextOrd === Infinity ? 30 : nextOrd - startOrd
+}
+
+/**
+ * Convert a Hijri date to its civil date using the month-start table.
+ * Returns { ok:true, gregorian:{y,m,d} } or
+ * { ok:false, reason:'not-configured' } / { ok:false, reason:'bad-day', monthLen }.
+ */
+export function hijriToGregorian(monthStarts, year, month, day) {
+  const monthLen = hijriMonthLength(monthStarts, year, month)
+  if (monthLen === null) return { ok: false, reason: 'not-configured' }
+  if (!Number.isInteger(day) || day < 1 || day > monthLen) {
+    return { ok: false, reason: 'bad-day', monthLen }
+  }
+  const slot = monthStarts.find(ms => ms.hijriYear === year && ms.hijriMonth === month)
+  return { ok: true, gregorian: ordinalToDate(dayOrdinal(anchorDate(slot)) + day - 1) }
+}
+
+/** Hijri years that have at least one configured month start, ascending. */
+export function configuredHijriYears(monthStarts) {
+  const years = new Set()
+  for (const ms of monthStarts || []) {
+    if (anchorDate(ms)) years.add(ms.hijriYear)
+  }
+  return [...years].sort((a, b) => a - b)
+}
+
+/** Configured Hijri months for a year, ascending. */
+export function configuredHijriMonths(monthStarts, year) {
+  return (monthStarts || [])
+    .filter(ms => ms.hijriYear === year && anchorDate(ms))
+    .map(ms => ms.hijriMonth)
+    .sort((a, b) => a - b)
+}
+
+/**
+ * The span the table can convert: first configured start to the last
+ * configured start's optimistic day 30. Returns { start, end } or null.
+ */
+export function configuredWindow(monthStarts) {
+  let minOrd = Infinity, maxOrd = -Infinity
+  for (const ms of monthStarts || []) {
+    const d = anchorDate(ms)
+    if (!d) continue
+    const o = dayOrdinal(d)
+    if (o < minOrd) minOrd = o
+    if (o > maxOrd) maxOrd = o
+  }
+  if (minOrd === Infinity) return null
+  return { start: ordinalToDate(minOrd), end: ordinalToDate(maxOrd + 29) }
+}
+
 // ---------- moon phase ----------
 
 /** Mean length of a synodic (lunar) month in days. */

@@ -26,6 +26,11 @@ import {
   buildGregorianMonthGrid,
   gregorianMonthOf,
   splitUpcomingPast,
+  hijriMonthLength,
+  hijriToGregorian,
+  configuredHijriYears,
+  configuredHijriMonths,
+  configuredWindow,
 } from '../src/utils/hijriCalendar.js'
 
 let pass = 0, fail = 0
@@ -538,6 +543,43 @@ assert(sortedCheck, 'generated events are deterministically sorted (month, day, 
 // has no following boundary and is expected to surface as unavailable.
 const safar30 = genIds.filter(e => e.hijriMonth === 2 && e.hijriDays[0] === 30)
 eq(safar30.length, 1, 'exactly one day-30 Safar event (thesunniway-490) exists')
+
+console.log('--- hijri -> gregorian converter helpers ---')
+const msConv = [
+  { hijriYear: 1447, hijriMonth: 3, gregorianStart: '2025-08-25' },
+  { hijriYear: 1447, hijriMonth: 4, gregorianStart: '2025-09-24' }, // 30 days
+  { hijriYear: 1447, hijriMonth: 5, gregorianStart: '2025-10-24' }, // 30 days
+  { hijriYear: 1447, hijriMonth: 6, gregorianStart: '2025-11-23' }, // 29 days
+  { hijriYear: 1447, hijriMonth: 7, gregorianStart: '2025-12-22' }, // last: optimistic 30
+]
+eq(hijriMonthLength(msConv, 1447, 3), 30, 'month length from next boundary')
+eq(hijriMonthLength(msConv, 1447, 6), 29, '29-day month length')
+eq(hijriMonthLength(msConv, 1447, 7), 30, 'last month length is optimistic 30')
+eq(hijriMonthLength(msConv, 1450, 1), null, 'unconfigured month length is null')
+
+const h2g1 = hijriToGregorian(msConv, 1447, 3, 1)
+assert(h2g1.ok, 'converts configured month day 1')
+eq(formatISODate(h2g1.gregorian), '2025-08-25', 'month start maps back to its start date')
+const h2g2 = hijriToGregorian(msConv, 1447, 5, 30)
+assert(h2g2.ok, 'converts day 30 of a 30-day month')
+eq(formatISODate(h2g2.gregorian), '2025-11-22', 'day 30 lands on the last day of the month')
+const h2g3 = hijriToGregorian(msConv, 1447, 6, 30)
+assert(!h2g3.ok && h2g3.reason === 'bad-day', 'day 30 of a 29-day month is rejected')
+eq(h2g3.monthLen, 29, 'bad-day carries the real month length')
+const h2g4 = hijriToGregorian(msConv, 1450, 1, 1)
+assert(!h2g4.ok && h2g4.reason === 'not-configured', 'unconfigured month is refused, never guessed')
+
+// Round trip: Hijri -> Gregorian -> Hijri returns the same date.
+const rt = hijriToGregorian(msConv, 1447, 5, 17)
+const rtBack = gregorianToHijri(rt.gregorian, msConv)
+assert(rtBack.ok, 'round trip converts back')
+eq(`${rtBack.hijriYear}-${rtBack.hijriMonth}-${rtBack.hijriDay}`, '1447-5-17', 'round trip keeps the Hijri date')
+
+eq(JSON.stringify(configuredHijriYears(msConv)), '[1447]', 'configured years')
+eq(JSON.stringify(configuredHijriMonths(msConv, 1447)), '[3,4,5,6,7]', 'configured months for a year')
+const winConv = configuredWindow(msConv)
+eq(formatISODate(winConv.start), '2025-08-25', 'window starts at the first start')
+eq(formatISODate(winConv.end), '2026-01-20', 'window ends on the last month day 30')
 
 console.log(`\n${pass} passed, ${fail} failed`)
 process.exit(fail ? 1 : 0)

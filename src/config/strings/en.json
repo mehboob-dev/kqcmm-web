@@ -95,7 +95,22 @@
     "hijriMode": "Hijri",
     "gregorianMode": "Gregorian",
     "eventsOn": "Events on {date}",
-    "close": "Close"
+    "close": "Close",
+    "converterTitle": "Hijri ↔ Gregorian Converter",
+    "converterWithinWindow": "Within configured window",
+    "converterOutsideWindow": "Outside configured window",
+    "converterDaysAgo": "{n} days ago",
+    "pickHijri": "Pick Hijri date",
+    "pickGregorian": "Pick Gregorian date",
+    "monthLength": "{n}-day month",
+    "configuredWindow": "Configured window",
+    "swapFocus": "Swap Focus",
+    "minusDay": "−1 Day",
+    "plusDay": "+1 Day",
+    "copyDate": "Copy",
+    "convDay": "Day",
+    "convMonth": "Month",
+    "convYear": "Year"
   },
   "notFound": {
     "title": "404",

@@ -1,6 +1,7 @@
 import SeoHead from '../components/SeoHead'
 import Icon from '../components/FontAwesome'
 import Moon from '../components/Moon'
+import HijriConverter from '../components/HijriConverter'
 import { useSearchParams } from 'react-router-dom'
 import { useState, useEffect, useMemo, useRef, useCallback, useDeferredValue, memo } from 'react'
 import { useLanguage } from '../context/LanguageContext'
@@ -1193,6 +1194,17 @@ export default function Calendar() {
           </div>
         </div>
       )}
+
+      {/* HIJRI ↔ GREGORIAN CONVERTER TOOL */}
+      <div className="cal-row">
+        <HijriConverter
+          monthStarts={data.monthStarts}
+          monthNames={monthNames}
+          cal={cal}
+          lang={lang}
+          today={today}
+        />
+      </div>
 
       {/* SEARCH ACROSS EVERY MAPPED OCCURRENCE */}
       <div className="cal-search">

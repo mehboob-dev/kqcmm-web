@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.25.14",
+        "date": "2026-12-17",
+        "changes": [
+          "Islamic Calendar page par naya Hijri ↔ Gregorian converter: kisi bhi side tareekh chunein aur doosri side turant update hoti hai, saath mein −1/+1 din buttons, Aaj, Copy aur configured window mein tareekh ki position dikhane wala progress bar."
+        ]
+      },
+      {
         "version": "5.25.13",
         "date": "2026-12-17",
         "changes": [

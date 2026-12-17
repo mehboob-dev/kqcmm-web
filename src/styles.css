@@ -2157,6 +2157,235 @@ strong { font-weight: 700; }
   padding: 0.2em 0.6em;
 }
 
+/* ===== CALENDAR - HIJRI <-> GREGORIAN CONVERTER ===== */
+.cal-conv {
+  margin-top: 1.4em;
+  background: var(--bg-card-alt);
+  border: 1px solid var(--border);
+  border-radius: 1.2em;
+  padding: 0.8em;
+  box-shadow: 0 0.2em 0.9em var(--shadow);
+}
+.cal-conv :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Window chip + offset from today */
+.cal-conv-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em;
+  padding: 0.1em 0.2em 0.6em;
+}
+.cal-conv-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font-size: 0.72em;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border: 1px solid transparent;
+  border-radius: 1.5em;
+  padding: 0.3em 0.8em;
+  min-width: 0;
+}
+.cal-conv-chip .dot { width: 0.5em; height: 0.5em; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+.cal-conv-chip.is-out {
+  color: var(--text-muted);
+  background: var(--bg-card);
+  border-color: var(--border);
+}
+.cal-conv-chip.is-out .dot { background: var(--text-muted); }
+.cal-conv-offset {
+  font-size: 0.78em;
+  color: var(--text-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Result card */
+.cal-conv-result {
+  position: relative;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 1em;
+  padding: 0.9em 0.9em 0.7em;
+  overflow: hidden;
+}
+.cal-conv-result::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 0.18em;
+  border-radius: 0 0 0.18em 0.18em;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.55;
+}
+.cal-conv-block { text-align: center; padding: 0.1em 0; }
+.cal-conv-label {
+  font-size: 0.62em;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.cal-conv-big {
+  font-weight: 800;
+  line-height: 1.2;
+  margin-top: 0.1em;
+  color: var(--text-heading);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cal-conv-block.is-primary .cal-conv-big { font-size: 1.55em; }
+.cal-conv-block.is-secondary .cal-conv-big { font-size: 1.15em; color: var(--accent); }
+.cal-conv-small {
+  font-size: 0.75em;
+  color: var(--text-muted);
+  margin-top: 0.1em;
+  min-height: 1.2em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cal-conv-divider { display: flex; align-items: center; gap: 0.6em; padding: 0.45em 0.4em; }
+.cal-conv-divider::before,
+.cal-conv-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.cal-conv-eq { color: var(--text-muted); font-size: 0.72em; }
+
+/* Position inside the configured window */
+.cal-conv-progress { margin-top: 0.5em; }
+.cal-conv-bar { height: 0.35em; border-radius: 1em; background: var(--bg-card-alt); overflow: hidden; }
+.cal-conv-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: inherit;
+  transition: width 0.15s ease;
+}
+.cal-conv-bar span.is-out { background: var(--text-muted); }
+.cal-conv-scale {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5em;
+  font-size: 0.62em;
+  color: var(--text-muted);
+  margin-top: 0.35em;
+}
+.cal-conv-scale span:nth-child(2) { color: var(--text); font-weight: 700; }
+
+/* Quick actions */
+.cal-conv-actions { display: flex; gap: 0.4em; margin: 0.7em 0; }
+.cal-conv-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  font: inherit;
+  font-size: 0.72em;
+  font-weight: 700;
+  padding: 0.65em 0.2em;
+  border-radius: 0.7em;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.cal-conv-btn:active { transform: translateY(1px); }
+.cal-conv-btn.is-today { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+.cal-conv-btn.is-copy { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* Both pickers */
+.cal-conv-pickers { display: flex; flex-direction: column; gap: 0.55em; }
+.cal-conv-picker {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 1em;
+  padding: 0.65em 0.75em 0.75em;
+}
+.cal-conv-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em;
+  margin-bottom: 0.55em;
+}
+.cal-conv-picker-title {
+  font-size: 0.65em;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.cal-conv-badge {
+  font-size: 0.62em;
+  color: var(--text-muted);
+  background: var(--bg-card-alt);
+  border-radius: 1.2em;
+  padding: 0.2em 0.6em;
+  white-space: nowrap;
+}
+.cal-conv-row { display: flex; gap: 0.45em; }
+.cal-conv-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid var(--border);
+  background-color: var(--bg-card);
+  border-radius: 0.7em;
+  font: inherit;
+  font-size: 0.85em;
+  font-weight: 700;
+  color: var(--text);
+  padding: 0.55em 1.7em 0.55em 0.55em;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.55em center;
+  background-size: 0.6em;
+  cursor: pointer;
+}
+.cal-conv-select.is-day { flex: 0 0 3.6em; }
+.cal-conv-select.is-year { flex: 0 0 4.6em; }
+
+/* Footer */
+.cal-conv-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6em;
+  padding: 0.7em 0.2em 0.1em;
+  margin-top: 0.6em;
+  border-top: 1px solid var(--border);
+}
+.cal-conv-footer-label {
+  font-size: 0.62em;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.cal-conv-footer-window { font-size: 0.8em; font-weight: 700; }
+.cal-conv-swap {
+  font: inherit;
+  font-size: 0.72em;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  background: var(--accent-bg);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 0.7em;
+  padding: 0.55em 0.7em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.cal-conv-swap svg { width: 1em; height: 1em; flex-shrink: 0; }
+.cal-conv-swap:active { transform: translateY(1px); }
+
 /* ===== NOT FOUND ===== */
 .not-found {
   display: flex;
