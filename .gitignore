@@ -135,3 +135,10 @@ dev-dist
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+# Local GA4 service-account key (never commit)
+.ga4.json
+.ga4-oauth.json
+.ga4-token.json
+.ga4-settings.json
+kqcmm-analytics-*.json

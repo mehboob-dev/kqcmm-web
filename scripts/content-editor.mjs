@@ -40,7 +40,14 @@ const ROUTES_FILE = path.resolve(ROOT, 'src/config/pageRoutes.json')
 const VIEW_FILE = path.resolve(ROOT, 'src/config/view.json')
 const LANG_CTX_FILE = path.resolve(ROOT, 'src/context/LanguageContext.jsx')
 const ADMIN_DIST = path.resolve(__dirname, 'admin/dist')
-const PORT = 3030
+const PORT = Number(process.env.PORT) || 3030
+const INDEX_HTML = path.resolve(ROOT, 'index.html')
+const GA4_SETTINGS_FILE = path.resolve(__dirname, 'admin/.ga4-settings.json')
+const GA4_OAUTH_FILE = path.resolve(__dirname, 'admin/.ga4-oauth.json')
+const GA4_TOKEN_FILE = path.resolve(__dirname, 'admin/.ga4-token.json')
+const GA4_SCOPE = 'https://www.googleapis.com/auth/analytics.readonly'
+const GA4_REDIRECT = `http://localhost:${PORT}/api/analytics/oauth/callback`
+const GA4_PLACEHOLDER_ID = 'G-XXXXXXX'
 
 /* ── helpers ── */
 const readJSON = (fp) => { try { return JSON.parse(fs.readFileSync(fp, 'utf8')) } catch { return null } }
@@ -50,6 +57,135 @@ const listPages = () => {
   if (!fs.existsSync(enDir)) return []
   return fs.readdirSync(enDir).filter(f => f.endsWith('.json')).map(f => f.replace('.json', '')).sort()
 }
+
+/* ── GA4 analytics helpers ── */
+const readBody = (req) => new Promise((resolve, reject) => {
+  let body = ''
+  req.on('data', c => body += c)
+  req.on('end', () => resolve(body))
+  req.on('error', reject)
+})
+
+function readGa4OAuth() {
+  const raw = readJSON(GA4_OAUTH_FILE)
+  if (!raw) return null
+  const c = raw.web || raw.installed || raw
+  if (!c.client_id || !c.client_secret) return null
+  return { clientId: c.client_id, clientSecret: c.client_secret }
+}
+
+function readGa4Settings() {
+  return readJSON(GA4_SETTINGS_FILE) || {}
+}
+
+function readGtagSnippet() {
+  let raw = ''
+  try { raw = fs.readFileSync(INDEX_HTML, 'utf8') } catch { /* no index.html */ }
+  const srcMatch = raw.match(/googletagmanager\.com\/gtag\/js\?id=([A-Z0-9-]+)/)
+  const configMatch = raw.match(/gtag\('config',\s*'([^']+)'(?:\s*,\s*\{([^}]*)\})?\)/)
+  const id = configMatch?.[1] || srcMatch?.[1] || ''
+  const real = id && id !== GA4_PLACEHOLDER_ID ? id : ''
+  return {
+    measurementId: real,
+    anonymizeIp: /anonymize_ip\s*:\s*true/.test(configMatch?.[2] || ''),
+    enabled: !!real && !!configMatch,
+  }
+}
+
+function writeGtagSnippet({ measurementId, anonymizeIp, enabled }) {
+  const raw = fs.readFileSync(INDEX_HTML, 'utf8')
+  // Blocks written by this function carry BEGIN/END sentinels. The fallback
+  // matches the legacy hand-written snippet (comment + external + inline script).
+  const sentinelRe = /<!--\s*GA4:BEGIN[\s\S]*?<!--\s*GA4:END\s*-->/
+  const legacyRe = /<!--\s*Google Analytics 4[\s\S]*?gtag\('config'[^)]*\)[\s\S]*?<\/script>/
+  const re = sentinelRe.test(raw) ? sentinelRe : legacyRe
+  if (!re.test(raw)) throw new Error('Could not find the GA4 snippet in index.html')
+  const settings = readGa4Settings()
+  const realId = measurementId || settings.measurementId || readGtagSnippet().measurementId || GA4_PLACEHOLDER_ID
+  const id = enabled ? realId : GA4_PLACEHOLDER_ID
+  const block = `<!-- GA4:BEGIN (managed from the admin panel) -->
+    <!--
+      Google Analytics 4 (gtag.js)
+      ============================
+      Managed from the admin panel (GA4 tab).
+      Measurement ID: ${realId} (${enabled ? 'enabled' : 'disabled'})
+    -->
+    ${enabled ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${id}"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){ dataLayer.push(arguments); }
+      gtag('js', new Date());
+      gtag('config', '${id}', { anonymize_ip: ${anonymizeIp ? 'true' : 'false'} });
+    </script>` : `<script>
+      /* Tracking is disabled from the admin panel (GA4 tab). */
+    </script>`}
+    <!-- GA4:END -->`
+  fs.writeFileSync(INDEX_HTML, raw.replace(re, block))
+  return { measurementId: realId, anonymizeIp: !!anonymizeIp, enabled: !!enabled }
+}
+
+async function ga4AccessToken() {
+  const oauth = readGa4OAuth()
+  if (!oauth) throw new Error('OAuth client not configured (scripts/admin/.ga4-oauth.json)')
+  const token = readJSON(GA4_TOKEN_FILE)
+  if (!token?.refresh_token) throw new Error('Not signed in to GA4')
+  if (token.access_token && token.expiry && Date.now() < token.expiry - 60_000) return token.access_token
+  const r = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      client_id: oauth.clientId,
+      client_secret: oauth.clientSecret,
+      refresh_token: token.refresh_token,
+      grant_type: 'refresh_token',
+    }),
+  })
+  const j = await r.json()
+  if (!r.ok) throw new Error(j.error_description || j.error || 'GA4 token refresh failed')
+  writeJSON(GA4_TOKEN_FILE, {
+    ...token,
+    access_token: j.access_token,
+    expiry: Date.now() + (j.expires_in || 3600) * 1000,
+  })
+  return j.access_token
+}
+
+async function ga4Api(propertyId, methodName, payload) {
+  const accessToken = await ga4AccessToken()
+  const r = await fetch(
+    `https://analyticsdata.googleapis.com/v1beta/properties/${encodeURIComponent(propertyId)}:${methodName}`,
+    {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    },
+  )
+  const j = await r.json()
+  if (!r.ok) throw new Error(j.error?.message || `GA4 request failed (${r.status})`)
+  return j
+}
+
+// GA4 caps a batch at 5 requests, so send them in chunks and flatten the reports.
+async function ga4Batch(propertyId, methodName, requests) {
+  const reports = []
+  for (let i = 0; i < requests.length; i += 5) {
+    const res = await ga4Api(propertyId, methodName, { requests: requests.slice(i, i + 5) })
+    reports.push(...(res.reports || []))
+  }
+  return reports
+}
+
+const ga4Rows = (report) => (report?.rows || []).map(r => ({
+  d: (r.dimensionValues || []).map(v => v.value),
+  m: (r.metricValues || []).map(v => Number(v.value)),
+}))
+
+const GA4_RANGE = { startDate: '28daysAgo', endDate: 'today' }
+const ga4Metric = (name) => ({ name })
+const ga4Dim = (name) => ({ name })
+const ga4Order = (name, kind = 'metric') => kind === 'metric'
+  ? { metric: { metricName: name }, desc: true }
+  : { dimension: { dimensionName: name } }
 
 // Special Calendar merge/split helpers
 function mergeCalendarData(activeLangs) {
@@ -411,7 +547,7 @@ const MIME = {
 }
 
 /* ── SERVER ── */
-const server = http.createServer((req, res) => {
+const server = http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://localhost:' + PORT)
   const method = req.method
   const sendJSON = (data, status = 200) => {
@@ -878,6 +1014,210 @@ const server = http.createServer((req, res) => {
       } catch (e) { sendError(e.message) }
     })
     return
+  }
+
+  // ── GA4 ANALYTICS ──
+  if (u.pathname === '/api/analytics/status' && method === 'GET') {
+    const oauth = readGa4OAuth()
+    const token = readJSON(GA4_TOKEN_FILE)
+    const settings = readGa4Settings()
+    const gtag = readGtagSnippet()
+    return sendJSON({
+      oauthConfigured: !!oauth,
+      signedIn: !!token?.refresh_token,
+      propertyId: settings.propertyId || '',
+      measurementId: settings.measurementId || gtag.measurementId,
+      // While tracking is off the snippet has no config call, so fall back to
+      // the last saved values instead of showing defaults.
+      anonymizeIp: gtag.enabled ? gtag.anonymizeIp : !!settings.anonymizeIp,
+      enabled: gtag.enabled,
+    })
+  }
+
+  if (u.pathname === '/api/analytics/auth-url' && method === 'GET') {
+    const oauth = readGa4OAuth()
+    if (!oauth) return sendError('OAuth client not configured (scripts/admin/.ga4-oauth.json)', 400)
+    const params = new URLSearchParams({
+      client_id: oauth.clientId,
+      redirect_uri: GA4_REDIRECT,
+      response_type: 'code',
+      scope: GA4_SCOPE,
+      access_type: 'offline',
+      prompt: 'consent',
+      include_granted_scopes: 'true',
+    })
+    return sendJSON({ url: `https://accounts.google.com/o/oauth2/v2/auth?${params}` })
+  }
+
+  // Google redirects the browser here after consent; exchange the code and
+  // store the refresh token locally, then bounce back to the admin panel.
+  if (u.pathname === '/api/analytics/oauth/callback' && method === 'GET') {
+    const code = u.searchParams.get('code')
+    if (!code) {
+      res.writeHead(302, { Location: '/admin/?ga4=denied' })
+      return res.end()
+    }
+    try {
+      const oauth = readGa4OAuth()
+      const r = await fetch('https://oauth2.googleapis.com/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          code,
+          client_id: oauth.clientId,
+          client_secret: oauth.clientSecret,
+          redirect_uri: GA4_REDIRECT,
+          grant_type: 'authorization_code',
+        }),
+      })
+      const j = await r.json()
+      if (!r.ok) throw new Error(j.error_description || j.error || 'Token exchange failed')
+      writeJSON(GA4_TOKEN_FILE, {
+        refresh_token: j.refresh_token,
+        access_token: j.access_token,
+        expiry: Date.now() + (j.expires_in || 3600) * 1000,
+        scope: j.scope || '',
+      })
+      res.writeHead(302, { Location: '/admin/?ga4=connected' })
+      return res.end()
+    } catch (e) {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
+      return res.end(`<!doctype html><meta charset="utf-8"><title>GA4 sign-in failed</title><body style="font-family:system-ui;padding:40px;max-width:560px"><h2>GA4 sign-in failed</h2><p>${e.message}</p><p><a href="/admin/">← Back to admin panel</a></p></body>`)
+    }
+  }
+
+  if (u.pathname === '/api/analytics/disconnect' && method === 'POST') {
+    try { fs.unlinkSync(GA4_TOKEN_FILE) } catch { /* already gone */ }
+    return sendJSON({ ok: true })
+  }
+
+  // List every GA4 property the signed-in account can see (Admin API),
+  // so the property ID can be picked instead of typed.
+  if (u.pathname === '/api/analytics/properties' && method === 'GET') {
+    try {
+      const accessToken = await ga4AccessToken()
+      const r = await fetch('https://analyticsadmin.googleapis.com/v1beta/accountSummaries?pageSize=200', {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      })
+      const j = await r.json()
+      if (!r.ok) throw new Error(j.error?.message || `Admin API failed (${r.status})`)
+      const properties = []
+      for (const acc of j.accountSummaries || []) {
+        for (const p of acc.propertySummaries || []) {
+          properties.push({
+            id: (p.property || '').replace('properties/', ''),
+            name: p.displayName || '(unnamed)',
+            account: acc.displayName || '',
+          })
+        }
+      }
+      properties.sort((a, b) => a.name.localeCompare(b.name))
+      return sendJSON({ properties })
+    } catch (e) { return sendError(e.message, 502) }
+  }
+
+  // Save the gtag snippet settings (measurement ID / anonymize / enabled) into index.html.
+  if (u.pathname === '/api/analytics/config' && method === 'POST') {
+    try {
+      const data = JSON.parse((await readBody(req)) || '{}')
+      const saved = writeGtagSnippet({
+        measurementId: data.measurementId,
+        anonymizeIp: !!data.anonymizeIp,
+        enabled: !!data.enabled,
+      })
+      writeJSON(GA4_SETTINGS_FILE, {
+        ...readGa4Settings(),
+        measurementId: saved.measurementId,
+        anonymizeIp: saved.anonymizeIp,
+        enabled: saved.enabled,
+      })
+      return sendJSON({ ok: true, ...saved })
+    } catch (e) { return sendError(e.message) }
+  }
+
+  // Numeric GA4 property ID used for reports (kept out of the repo).
+  if (u.pathname === '/api/analytics/settings' && method === 'POST') {
+    try {
+      const data = JSON.parse((await readBody(req)) || '{}')
+      writeJSON(GA4_SETTINGS_FILE, {
+        ...readGa4Settings(),
+        propertyId: String(data.propertyId || '').trim(),
+      })
+      return sendJSON({ ok: true })
+    } catch (e) { return sendError(e.message) }
+  }
+
+  if (u.pathname === '/api/analytics/report' && method === 'GET') {
+    try {
+      const { propertyId } = readGa4Settings()
+      if (!propertyId) return sendError('Property ID not set', 400)
+      const requests = [
+        { metrics: ['activeUsers', 'screenPageViews', 'sessions', 'averageSessionDuration', 'bounceRate', 'engagedSessions'].map(ga4Metric) },
+        { dateRanges: [{ startDate: 'today', endDate: 'today' }], metrics: [ga4Metric('activeUsers'), ga4Metric('screenPageViews')] },
+        { dateRanges: [{ startDate: '7daysAgo', endDate: 'today' }], metrics: [ga4Metric('activeUsers'), ga4Metric('screenPageViews')] },
+        { dimensions: [ga4Dim('date')], metrics: [ga4Metric('activeUsers'), ga4Metric('screenPageViews')], orderBys: [ga4Order('date', 'dimension')] },
+        { dimensions: [ga4Dim('pagePath')], metrics: [ga4Metric('screenPageViews')], orderBys: [ga4Order('screenPageViews')], limit: 8 },
+        { dimensions: [ga4Dim('eventName')], metrics: [ga4Metric('eventCount')], orderBys: [ga4Order('eventCount')], limit: 10 },
+        { dimensions: [ga4Dim('deviceCategory')], metrics: [ga4Metric('activeUsers')], orderBys: [ga4Order('activeUsers')] },
+        { dimensions: [ga4Dim('operatingSystem')], metrics: [ga4Metric('activeUsers')], orderBys: [ga4Order('activeUsers')], limit: 5 },
+        { dimensions: [ga4Dim('browser')], metrics: [ga4Metric('activeUsers')], orderBys: [ga4Order('activeUsers')], limit: 5 },
+        { dimensions: [ga4Dim('country')], metrics: [ga4Metric('activeUsers')], orderBys: [ga4Order('activeUsers')], limit: 8 },
+        { dimensions: [ga4Dim('city')], metrics: [ga4Metric('activeUsers')], orderBys: [ga4Order('activeUsers')], limit: 8 },
+        { dimensions: [ga4Dim('newVsReturning')], metrics: [ga4Metric('activeUsers')] },
+        { dimensions: [ga4Dim('mobileDeviceModel')], metrics: [ga4Metric('activeUsers')], orderBys: [ga4Order('activeUsers')], limit: 5 },
+        { dimensions: [ga4Dim('screenResolution')], metrics: [ga4Metric('activeUsers')], orderBys: [ga4Order('activeUsers')], limit: 5 },
+        { dimensions: [ga4Dim('language')], metrics: [ga4Metric('activeUsers')], orderBys: [ga4Order('activeUsers')], limit: 5 },
+      ].map(r => ({ dateRanges: [GA4_RANGE], ...r }))
+      const reports = (await ga4Batch(propertyId, 'batchRunReports', requests)).map(ga4Rows)
+      const summary = reports[0]?.[0]?.m || []
+      return sendJSON({
+        propertyId,
+        summary: {
+          users: summary[0] || 0, views: summary[1] || 0, sessions: summary[2] || 0,
+          avgSession: summary[3] || 0, bounceRate: summary[4] || 0, engagedSessions: summary[5] || 0,
+        },
+        today: { users: reports[1]?.[0]?.m[0] || 0, views: reports[1]?.[0]?.m[1] || 0 },
+        week: { users: reports[2]?.[0]?.m[0] || 0, views: reports[2]?.[0]?.m[1] || 0 },
+        daily: (reports[3] || []).map(r => ({ date: r.d[0], users: r.m[0], views: r.m[1] })),
+        topPages: (reports[4] || []).map(r => ({ path: r.d[0], views: r.m[0] })),
+        topEvents: (reports[5] || []).map(r => ({ name: r.d[0], count: r.m[0] })),
+        devices: (reports[6] || []).map(r => ({ name: r.d[0], users: r.m[0] })),
+        os: (reports[7] || []).map(r => ({ name: r.d[0], users: r.m[0] })),
+        browsers: (reports[8] || []).map(r => ({ name: r.d[0], users: r.m[0] })),
+        countries: (reports[9] || []).map(r => ({ name: r.d[0], users: r.m[0] })),
+        cities: (reports[10] || []).map(r => ({ name: r.d[0], users: r.m[0] })),
+        newVsReturning: (reports[11] || []).map(r => ({ name: r.d[0], users: r.m[0] })),
+        deviceModels: (reports[12] || []).map(r => ({ name: r.d[0], users: r.m[0] })),
+        screens: (reports[13] || []).map(r => ({ name: r.d[0], users: r.m[0] })),
+        languages: (reports[14] || []).map(r => ({ name: r.d[0], users: r.m[0] })),
+      })
+    } catch (e) { return sendError(e.message, 502) }
+  }
+
+  if (u.pathname === '/api/analytics/realtime' && method === 'GET') {
+    try {
+      const { propertyId } = readGa4Settings()
+      if (!propertyId) return sendError('Property ID not set', 400)
+      // Realtime has no batch method, so run each request individually.
+      const rtRequests = [
+        { metrics: [ga4Metric('activeUsers')] },
+        { dimensions: [ga4Dim('minutesAgo')], metrics: [ga4Metric('activeUsers')], orderBys: [ga4Order('minutesAgo', 'dimension')], limit: 60 },
+        { dimensions: [ga4Dim('country')], metrics: [ga4Metric('activeUsers')], orderBys: [ga4Order('activeUsers')], limit: 5 },
+        { dimensions: [ga4Dim('deviceCategory')], metrics: [ga4Metric('activeUsers')], orderBys: [ga4Order('activeUsers')] },
+        { dimensions: [ga4Dim('unifiedScreenName')], metrics: [ga4Metric('activeUsers')], orderBys: [ga4Order('activeUsers')], limit: 5 },
+      ]
+      const reports = []
+      for (const request of rtRequests) {
+        reports.push(ga4Rows(await ga4Api(propertyId, 'runRealtimeReport', request)))
+      }
+      return sendJSON({
+        activeUsers: reports[0]?.[0]?.m[0] || 0,
+        minutes: (reports[1] || []).map(r => ({ min: Number(r.d[0]), users: r.m[0] })).sort((a, b) => b.min - a.min),
+        countries: (reports[2] || []).map(r => ({ name: r.d[0], users: r.m[0] })),
+        devices: (reports[3] || []).map(r => ({ name: r.d[0], users: r.m[0] })),
+        pages: (reports[4] || []).map(r => ({ name: r.d[0], users: r.m[0] })),
+      })
+    } catch (e) { return sendError(e.message, 502) }
   }
 
   // ── ADMIN SPA ──

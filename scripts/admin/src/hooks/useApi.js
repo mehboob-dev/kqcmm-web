@@ -74,5 +74,15 @@ export function useApi() {
     // Language config (LanguageContext.jsx)
     getLangConfig: () => api('/lang-config'),
     saveLangConfig: (langs) => api('/lang-config', { method: 'POST', body: JSON.stringify(langs) }),
+
+    // GA4 analytics (settings + Data API reports)
+    getGa4Status: () => api('/analytics/status'),
+    getGa4AuthUrl: () => api('/analytics/auth-url'),
+    saveGa4Config: (data) => api('/analytics/config', { method: 'POST', body: JSON.stringify(data) }),
+    saveGa4Property: (propertyId) => api('/analytics/settings', { method: 'POST', body: JSON.stringify({ propertyId }) }),
+    getGa4Report: () => api('/analytics/report'),
+    getGa4Realtime: () => api('/analytics/realtime'),
+    getGa4Properties: () => api('/analytics/properties'),
+    disconnectGa4: () => api('/analytics/disconnect', { method: 'POST' }),
   }), [])
 }

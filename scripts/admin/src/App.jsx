@@ -7,6 +7,7 @@ import StringsEditor from './components/StringsEditor.jsx'
 import SettingsEditor from './components/SettingsEditor.jsx'
 import LanguageEditor from './components/LanguageEditor.jsx'
 import CalendarEditor from './components/CalendarEditor.jsx'
+import GA4Editor from './components/GA4Editor.jsx'
 import Modal from './components/ui/Modal.jsx'
 
 const TABS = [
@@ -17,12 +18,14 @@ const TABS = [
   { key: 'lang',     label: '🌍 Translate',desc: 'Translation status' },
   { key: 'calendar', label: '📅 Calendar', desc: 'Hijri calendar & events' },
   { key: 'books',    label: '📚 Books',   desc: 'Hajee Mahboob Kassim library' },
+  { key: 'ga4',      label: '📈 GA4',     desc: 'Analytics settings & reports' },
   { key: 'settings', label: '⚙️ Settings', desc: 'View config' },
 ]
 
 export default function App() {
   const api = useApi()
-  const [tab, setTab] = useState('pages')
+  // After the GA4 OAuth redirect (/admin/?ga4=connected) land on the GA4 tab.
+  const [tab, setTab] = useState(() => new URLSearchParams(window.location.search).has('ga4') ? 'ga4' : 'pages')
   const [pages, setPages] = useState([])
   const [activePage, setActivePage] = useState(null)
   const [pageData, setPageData] = useState(null)
@@ -364,6 +367,7 @@ export default function App() {
             {tab === 'strings' && 'Strings Editor'}
             {tab === 'lang' && 'Translation Manager'}
             {tab === 'calendar' && 'Hijri Calendar Editor'}
+            {tab === 'ga4' && 'GA4 Analytics'}
             {tab === 'settings' && 'Settings'}
           </h1>
           {tab === 'pages' && activePage && (
@@ -435,6 +439,7 @@ export default function App() {
           {tab === 'strings' && <StringsEditor ref={stringsRef} api={api} show={show} onStatusChange={handleEditorStatusChange} />}
           {tab === 'lang' && <LanguageEditor api={api} pages={pages} show={show} onJumpToPage={jumpToPage} />}
           {tab === 'calendar' && <CalendarEditor ref={calendarRef} api={api} show={show} onStatusChange={handleEditorStatusChange} />}
+          {tab === 'ga4' && <GA4Editor api={api} show={show} />}
           {tab === 'settings' && <SettingsEditor ref={settingsRef} api={api} show={show} onStatusChange={handleEditorStatusChange} />}
         </div>
       </main>

@@ -4,6 +4,20 @@
 
 Maintain both changelogs together when work lands. Latest version at the top.
 
+## Unreleased
+
+### Internal / docs
+- **Admin GA4 tab** (`📈 GA4` in `npm run edit`) — a wrapper around the GA4 console for the owner: Google OAuth sign-in (read-only Analytics scope, loopback redirect at `/api/analytics/oauth/callback`), a 28-day dashboard (users, page views, sessions, avg engagement, bounce rate, daily visitors chart, top pages/events, device/OS/browser, countries/cities, new vs returning) and a 30-minute realtime card (active users per minute, live countries/devices/pages). Tracking settings (measurement ID, analytics on/off, anonymize IP) are edited in the panel and written into `index.html` (sentinel-delimited gtag block; disabling removes the script entirely).
+- **`scripts/admin/src/components/GA4Editor.jsx`** (new) — the tab UI: sign-in/sign-out, property-ID form, report dashboard with inline SVG charts, bar lists, realtime chips, tracking-settings form and the read-only event catalog.
+- **`scripts/content-editor.mjs`** — GA4 endpoints (`/api/analytics/status|auth-url|oauth/callback|disconnect|config|settings|properties|report|realtime`) plus helpers: gtag snippet read/rewrite, OAuth token exchange/refresh, and batched GA4 Data API calls (chunked to GA4's 5-requests-per-batch limit). `properties` lists every property the account can see via the Admin API so the property ID can be picked from a dropdown. OAuth client, token and property ID live in local gitignored files (`scripts/admin/.ga4-oauth.json`, `.ga4-token.json`, `.ga4-settings.json`).
+- **`scripts/admin/index.html`** — GA4 tab styles (stat tiles, bar lists, chips, switches, charts).
+- **`scripts/admin/src/hooks/useApi.js` / `App.jsx`** — GA4 API methods; new sidebar tab; `/admin/?ga4=connected` after the OAuth redirect opens the tab automatically.
+- **`.gitignore`** — local GA4 credentials/tokens (`*.ga4*.json`, service-account key) are never committed.
+- **Docs** — `docs/scripts.md` (feature, endpoint table, architecture tree) and `docs/ga4-setup.md` (panel section).
+- **No version bump** — admin-only tooling, invisible to end users.
+
+---
+
 ## 5.25.14 — 2026-12-17
 
 ### User-facing

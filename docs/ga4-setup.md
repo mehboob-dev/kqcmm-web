@@ -118,3 +118,20 @@ is a SPA, the built-in **Page views** and the `page_view` you already send from
 | E. Dimensions + dashboard | Admin → Custom definitions + Explore | No |
 | F. Enhanced measurement | Admin → Data streams → tag settings | No |
 | G. Custom Explorations | See [ga4-exploration.md](ga4-exploration.md) | No |
+
+---
+
+## H. Using the admin panel instead (`npm run edit` → 📈 GA4)
+
+The GA4 tab in the local admin panel wraps the common tasks so the console is
+only needed for the rest:
+
+- **Measurement ID** and **Anonymize IP** / **Analytics enabled** are edited in
+  the panel and written into `index.html` (no hand-editing the snippet).
+- **Sign in with Google** loads your reports (users, pages, events, audience,
+  location, realtime) directly in the panel. It uses the local OAuth client in
+  `scripts/admin/.ga4-oauth.json`; the token stays in
+  `scripts/admin/.ga4-token.json` (both gitignored). Enter the numeric
+  **Property ID** (Admin → Property settings) once in the tab.
+- Marking conversions, custom dimensions and enhanced measurement still happen
+  in the GA4 console (sections A, E, F above).

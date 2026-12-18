@@ -26,6 +26,7 @@ A full React-based admin SPA built in `scripts/admin/`. Built automatically befo
 - **Language Manager** — translation status overview (what % filled per page per language), clickable percentages to jump to a page in a specific language, side-by-side comparison view, add/remove language across all content pages and strings. **How the % works:** `% = non-empty translatable fields ÷ total translatable fields`, per language, computed by `countFields` in `LanguageEditor.jsx`. Only these keys count as translatable content: `title`, `heading`, `text`, `body`, `intro`, `label`, `subtitle`. It measures **raw fill, not translation parity** — a field empty in both languages (or a language with a different field count) shows `< 100%`. The language list comes from `/api/strings` (real codes), not hardcoded keys.
 - **Settings Editor** — view mode defaults (list/slide per page)
 - **Calendar Editor** — dedicated 📅 tab for the Hijri calendar: manage **month starts** as a free-form, add/remove/sort table (Hijri year + month + Gregorian start per row, auto-sorts on save, duplicates rejected), manage shared events with rule-specific controls (fixed / monthly / Gregorian-relative), validate before saving via `/api/calendar` (schema-validated)
+- **GA4 Analytics** — dedicated 📈 tab: Google OAuth sign-in (read-only Analytics scope, localhost loopback), a 28-day dashboard (users, page views, sessions, engagement, daily chart, top pages/events, device/OS/browser, countries/cities, new vs returning) plus a 30-minute realtime view, and tracking settings (measurement ID, analytics on/off, anonymize IP) written into `index.html`. OAuth client, token and property ID are stored locally in `scripts/admin/.ga4-*.json` (gitignored).
 - **Header Save** — Calendar, Strings, Nav, Home, and Settings each show a live **● Unsaved / Saved** badge and a **💾 Save** button in the toolbar (matching the Pages tab); status updates as you type
 - **Global Search** — search across all pages and languages
 
@@ -65,6 +66,15 @@ The original single-page editor. Simpler but still functional.
 | `/api/content-lang` | DELETE | Remove a language from all content pages and strings |
 | `/api/lang-config` | GET | Get the current language list (from LanguageContext.jsx) |
 | `/api/lang-config` | POST | Save updated language list to LanguageContext.jsx |
+| `/api/analytics/status` | GET | GA4 connection state (OAuth configured, signed in, property ID, gtag settings from index.html) |
+| `/api/analytics/auth-url` | GET | Build the Google OAuth consent URL (read-only Analytics scope, loopback redirect) |
+| `/api/analytics/oauth/callback` | GET | OAuth redirect target: exchanges the code and stores the refresh token locally |
+| `/api/analytics/disconnect` | POST | Delete the stored GA4 token |
+| `/api/analytics/config` | POST | Save gtag settings (measurement ID / anonymize IP / enabled) into `index.html` |
+| `/api/analytics/settings` | POST | Save the numeric GA4 property ID (local settings file) |
+| `/api/analytics/properties` | GET | List every GA4 property the signed-in account can see (Admin API `accountSummaries`) |
+| `/api/analytics/report` | GET | 28-day GA4 Data API report (summary, daily, pages, events, audience, location) |
+| `/api/analytics/realtime` | GET | GA4 realtime report (active users, per-minute, countries, devices, pages) |
 
 ### Admin Panel Architecture
 ```
@@ -85,6 +95,7 @@ scripts/admin/
 │       ├── LanguageEditor.jsx # Translation status + CRUD + compare
 │       ├── SettingsEditor.jsx # View config editor
 │       ├── CalendarEditor.jsx # Hijri calendar editor (month starts + shared events)
+│       ├── GA4Editor.jsx      # GA4 analytics: OAuth sign-in, reports dashboard, gtag settings
 │       └── ui/
 │           ├── AutoTextarea.jsx # Auto-resizing textarea to fit full content height
 │           └── Modal.jsx      # Reusable modal dialog component
