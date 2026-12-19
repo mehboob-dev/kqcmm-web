@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.25.15",
+        "date": "2026-12-19",
+        "changes": [
+          "Menu mein naya Urdu Book page — Urdu Book ki PDF seedha app ke andar khulti hai."
+        ]
+      },
+      {
         "version": "5.25.14",
         "date": "2026-12-17",
         "changes": [

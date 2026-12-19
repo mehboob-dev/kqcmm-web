@@ -137,6 +137,7 @@ folder) — no source import rewrites.
 /changelog      → Version history
 /books          → Books library (cover-card grid)
 /books/:slug    → Book reader (dynamic: resolves content from the URL slug)
+/urdu-book      → Urdu Book (embedded Google Drive PDF preview)
 ```
 
 The `/books/:slug` route is **dynamic** — `BookReader` reads the slug via

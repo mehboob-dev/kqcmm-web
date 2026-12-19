@@ -4,9 +4,16 @@
 
 Maintain both changelogs together when work lands. Latest version at the top.
 
-## Unreleased
+## 5.25.15 — 2026-12-19
+
+### User-facing
+- **Urdu Book page** — a new menu entry opens the Urdu Book PDF inside the app (embedded Google Drive preview). There is no download or "open externally" option in the app UI.
 
 ### Internal / docs
+- **`src/pages/UrduBook.jsx`** (new) + `src/config/driveBooks.json` (new) — `drivePreviewUrl()` normalizes a Drive share link / bare file ID / direct PDF URL into an embeddable URL; the page renders it in a lazy iframe sized to the viewport. With no URL configured it shows a friendly placeholder.
+- **Registry & nav** — `urduBook` entry in `pageRoutes.json` (fixed, not renamable, no content file), `UrduBook` in `App.jsx`'s component map, and a drawer item in `navigation.json`. Label added to `strings/en.json` + `hinglish.json`.
+- **Drive setup note** — for "no download", the Drive file's sharing must disable "Viewers and commenters can see the option to download, print, copy" (Drive UI, not app code).
+- **Version bump** — `5.25.14` → `5.25.15`; public changelogs, DEVCHANGELOG, `package.json` and the About version card synchronized.
 - **Admin GA4 tab** (`📈 GA4` in `npm run edit`) — a wrapper around the GA4 console for the owner: Google OAuth sign-in (read-only Analytics scope, loopback redirect at `/api/analytics/oauth/callback`), a 28-day dashboard (users, page views, sessions, avg engagement, bounce rate, daily visitors chart, top pages/events, device/OS/browser, countries/cities, new vs returning) and a 30-minute realtime card (active users per minute, live countries/devices/pages). Tracking settings (measurement ID, analytics on/off, anonymize IP) are edited in the panel and written into `index.html` (sentinel-delimited gtag block; disabling removes the script entirely).
 - **`scripts/admin/src/components/GA4Editor.jsx`** (new) — the tab UI: sign-in/sign-out, property-ID form, report dashboard with inline SVG charts, bar lists, realtime chips, tracking-settings form and the read-only event catalog.
 - **`scripts/content-editor.mjs`** — GA4 endpoints (`/api/analytics/status|auth-url|oauth/callback|disconnect|config|settings|properties|report|realtime`) plus helpers: gtag snippet read/rewrite, OAuth token exchange/refresh, and batched GA4 Data API calls (chunked to GA4's 5-requests-per-batch limit). `properties` lists every property the account can see via the Admin API so the property ID can be picked from a dropdown. OAuth client, token and property ID live in local gitignored files (`scripts/admin/.ga4-oauth.json`, `.ga4-token.json`, `.ga4-settings.json`).

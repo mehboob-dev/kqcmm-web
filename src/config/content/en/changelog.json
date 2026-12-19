@@ -3,6 +3,13 @@
     "title": "Changelog",
     "versions": [
       {
+        "version": "5.25.15",
+        "date": "2026-12-19",
+        "changes": [
+          "New Urdu Book page in the menu — opens the Urdu Book PDF inside the app."
+        ]
+      },
+      {
         "version": "5.25.14",
         "date": "2026-12-17",
         "changes": [

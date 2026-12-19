@@ -103,6 +103,7 @@ kqcmm-web/
 │   │   ├── About.jsx                 # About KQCMM
 │   │   ├── BooksIndex.jsx            # /books library index (cover-card grid)
 │   │   ├── BookReader.jsx            # /books/:slug reading (cover, view modes, QuickJump chapters, progress)
+│   │   ├── UrduBook.jsx             # /urdu-book (embedded Google Drive PDF preview, no download UI)
 │   │   ├── Calendar.jsx              # Hijri calendar page (month grid + events)
 │   │   ├── Roshni.jsx                # Chirag Raushan / Roshni
 │   │   ├── Abbajaan.jsx              # Abbajaan page
@@ -362,6 +363,7 @@ moving the file (in every language folder) without touching source code.
 /changelog      → Version history  (id: changelog)
 /books          → Books library    (id: books)
 /books/:slug    → Book reader      (id: bookReader, dynamic — slug = content file)
+/urdu-book      → Urdu Book        (id: urduBook, embedded Drive PDF preview)
 ```
 
 The `/books/:slug` route is **dynamic**: `BookReader` resolves its content from

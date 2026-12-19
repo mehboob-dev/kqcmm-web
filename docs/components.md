@@ -447,6 +447,21 @@ content from the slug: `usePageContent(lang, 'books/{slug}')`.
 - **Reading progress** — `ContentView`'s `onIndexChange` reports the active chapter (slide index, or the list-mode viewport band via IntersectionObserver with `rootMargin: '-40% 0px -55% 0px'`) and calls `saveProgress(slug, idx)` (see `bookProgress.js`); a progress bar shows `progressPct`. On load it **resumes** to the saved chapter (`didResume` ref guards the one-time jump).
 - **Share** — Web Share API (`navigator.share`) with title/text/url; clipboard copy-link fallback.
 
+## UrduBook.jsx (Urdu Book PDF)
+
+**File:** `src/pages/UrduBook.jsx` — route `/urdu-book`. Embeds the Urdu Book PDF
+(hosted on Google Drive) inside the app.
+
+- The URL lives in `src/config/driveBooks.json` (`urduBook.driveUrl`) and is
+  language-independent.
+- `drivePreviewUrl(url)` normalizes a Drive share link (`/file/d/<id>/view`,
+  `open?id=<id>`) or a bare file ID into `https://drive.google.com/file/d/<id>/preview`;
+  any other URL (e.g. a direct `.pdf`) is used as-is.
+- Renders a lazy `<iframe>` sized to the viewport. **No download or
+  open-externally link** in the app UI; the Drive file's sharing settings should
+  disable downloads for viewers.
+- With no URL configured it shows a friendly placeholder card.
+
 ## bookProgress.js (pure reading-progress helpers)
 
 **File:** `src/utils/bookProgress.js` — pure, storage-failure-tolerant.

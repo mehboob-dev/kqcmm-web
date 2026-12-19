@@ -124,5 +124,14 @@
     "titleKey": null,
     "renamable": false,
     "aliases": []
+  },
+  {
+    "id": "urduBook",
+    "component": "UrduBook",
+    "contentFile": null,
+    "route": "/urdu-book",
+    "titleKey": "urduBook",
+    "renamable": false,
+    "aliases": []
   }
 ]

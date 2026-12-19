@@ -99,6 +99,12 @@
       "key": "books"
     },
     {
+      "pageId": "urduBook",
+      "to": "/urdu-book",
+      "icon": "faBook",
+      "key": "urduBook"
+    },
+    {
       "pageId": "about",
       "to": "/about",
       "icon": "faCircleInfo",
